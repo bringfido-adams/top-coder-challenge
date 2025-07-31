@@ -117,3 +117,44 @@ def calculate_reimbursement(days, miles, receipts):
     -   Look for trip duration tiers (1-3 days, 4-6 days, 7+ days). (DONE)
     -   Investigate receipt handling (thresholds, caps). (DONE)
 7.  **Document findings and logic updates in this file.** (DONE)
+
+## 6. Model V1 Evaluation (Hypothesis-Driven)
+Implemented the logic from "Version 0.2" into `trainer/model_v1.py` and ran it against the public cases.
+
+**Results:**
+```
+--- Model V1 Evaluation Results ---
+Total Cases:       1000
+Exact Matches (<= $0.01): 0 (0.00%)
+Close Matches (<= $1.00): 2 (0.20%)
+Average Abs. Error:    $343.37
+
+--- Top 5 High-Error Cases (Model V1) ---
+Case #152: Input: (d:4, m:69, r:$2321.49)
+  Expected: $322.00, Got: $2261.14, Error: $1939.14
+
+Case #711: Input: (d:5, m:516, r:$1878.49)
+  Expected: $669.85, Got: $2308.15, Error: $1638.30
+
+Case #422: Input: (d:5, m:1085, r:$2486.43)
+  Expected: $1664.83, Got: $3194.12, Error: $1529.29
+
+Case #616: Input: (d:5, m:1080, r:$2383.82)
+  Expected: $1664.76, Got: $3114.27, Error: $1449.51
+
+Case #677: Input: (d:5, m:1116, r:$2460.46)
+  Expected: $1711.97, Got: $3092.62, Error: $1380.65
+
+```
+
+**Analysis of High-Error Cases:**
+- The model performs poorly on very short trips (1-2 days) with high mileage and high receipts. The current logic seems to underestimate the reimbursement significantly in these cases.
+- The penalties for long trips with high spending might be more complex than a simple flat subtraction. The error is consistently large in these scenarios.
+- Cases with very high receipt amounts compared to days/miles seem to have some kind of cap or diminishing returns that our simple percentage doesn't account for.
+- Kevin's efficiency bonus might be mutually exclusive with the "Sweet Spot Combo" bonus, but our current logic allows both to be considered (though the `elif` prevents both from firing).
+
+**Next Steps:**
+- Refine the logic for short, high-activity trips. There might be a different calculation path entirely.
+- Investigate receipt handling more closely. A tiered percentage or a cap related to per diem might be in play.
+- Analyze the relationship between the three input variables more deeply. The current model treats them somewhat independently after the initial tiering.
+- Clarify the interaction between the different bonuses.
