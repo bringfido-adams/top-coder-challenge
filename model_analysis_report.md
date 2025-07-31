@@ -98,3 +98,19 @@ The performance data from `experiment-log.md` and `model_performance_tracker.jso
 - **Failures:**
     - **Incomplete Logic:** The model was still just a better-tuned version of an incomplete system. An average error of ~$501 was a clear indicator that the existing logic and parameters, no matter how well-tuned, were insufficient to solve the core problem.
     - **Pivot Point:** The small gain was a crucial data point that signaled a necessary shift in strategy. It became evident that to break the $500 error barrier, the project had to move beyond refining existing parameters and start introducing fundamentally new logical components to the model.
+
+## Model Analysis: `v9_iter_2`
+### 1. Attributes & Purpose
+`v9_iter_2` represents a continuation of the iterative manual tuning strategy. Following the minor success of `v8_iter_1`, this model aimed to determine if further incremental improvements could be made by adjusting the next set of sensitive parameters identified in the v8 tuning reports. The model's configuration in `trainer/models/v9_iter_2.py` reflects minor tweaks to `per_diem_short`, `per_diem_long`, and `mileage_rate_medium`, testing the hypothesis that continued small adjustments could further reduce the error.
+
+### 2. Performance Analysis
+The performance data in `experiment-log.md` and `model_performance_tracker.jsonl` shows that this model failed to produce any meaningful improvement.
+- **Average Absolute Error:** The model's average absolute error remained static, consistently hovering around **~$501**. This is virtually identical to the performance of its direct predecessor, `v8_iter_1`.
+- **Stagnation:** The match rates and the top high-error cases (and their error magnitudes) were also unchanged. The small parameter adjustments had no discernible effect on the model's output.
+
+### 3. Conclusion
+- **Successes:**
+    - **Strategic Insight:** The primary success of `v9_iter_2` was in what it revealed through its failure. It provided a clear and crucial data point: the project had reached the absolute point of diminishing returns for tuning the existing parameter set.
+- **Failures:**
+    - **Failure to Improve:** The model did not lower the average error, demonstrating that the "well" of easy improvements from simple parameter tuning had run dry.
+    - **Catalyst for Change:** This stagnation was a critical failure that forced a strategic pivot. It made it undeniable that to break the ~$500 error barrier, the project had to move beyond refining existing parameters and start architecting and introducing fundamentally new logical components to address the core model deficiencies.
