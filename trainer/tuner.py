@@ -1,45 +1,24 @@
 import json
 import os
 import sys
-import itertools
 import copy
 import argparse
 
 # Add project root to path to allow imports like trainer.runner
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
 from trainer.runner import load_cases, load_model_module, run_evaluation
 
-def generate_experiments(base_config, experiment_params):
-    """
-    Generates a sequence of configuration dictionaries for an experiment.
-
-    :param dict base_config: The default configuration.
-    :param dict experiment_params: A dict where keys are param names and values are lists of values to test.
-    :return: A generator of configuration dictionaries.
-    """
-    param_names = list(experiment_params.keys())
-    value_lists = list(experiment_params.values())
-
-    for value_combination in itertools.product(*value_lists):
-        new_config = copy.deepcopy(base_config)
-        for i, param_name in enumerate(param_names):
-            new_config[param_name] = value_combination[i]
-        yield new_config
-
 def main():
-    """Main function to run the experiment."""
-    parser = argparse.ArgumentParser(description="Run hyperparameter tuning for a given model.")
+    """Main function to run one-at-a-time hyperparameter tuning."""
+    parser = argparse.ArgumentParser(description="Run one-at-a-time hyperparameter tuning for a given model.")
     parser.add_argument('model_name', type=str, help="The name of the model to test (e.g., 'v3_configurable').")
     args = parser.parse_args()
-
     model_name = args.model_name
 
-    # 1. Load the model and its default config
+    # 1. Load model and its default config
     model_module = load_model_module(model_name)
     if not model_module:
         sys.exit(1)
-
     try:
         get_config_func = getattr(model_module, 'get_config')
         base_config = get_config_func()
@@ -55,52 +34,83 @@ def main():
         sys.exit(1)
 
     # 3. Define the parameters to experiment with
-    # This section can be modified to test different sets of parameters.
+    # This section can be modified to test different sets of parameters and ranges.
     experiment_params = {
-        'per_diem_short': [95.0, 100.0, 105.0],
-        'mileage_rate_long': [0.48, 0.50, 0.52],
-        'receipt_min_threshold': [8.0, 10.0, 12.0],
-        'overspending_per_diem_multiplier': [0.4, 0.5, 0.6]
+        'per_diem_short': [90.0, 95.0, 100.0, 105.0, 110.0],
+        'per_diem_medium': [110.0, 115.0, 120.0, 125.0, 130.0],
+        'per_diem_long': [80.0, 85.0, 90.0, 95.0, 100.0],
+        'mileage_rate_short': [0.55, 0.58, 0.60, 0.62],
+        'mileage_rate_medium': [0.55, 0.58, 0.60, 0.62],
+        'mileage_rate_long': [0.45, 0.48, 0.50, 0.52],
+        'receipt_pct_short': [0.5, 0.6, 0.7],
+        'receipt_pct_medium': [0.65, 0.75, 0.85],
+        'receipt_pct_long': [0.4, 0.5, 0.6],
+        'receipt_min_threshold': [5.0, 8.0, 10.0, 12.0, 15.0],
+        'overspending_per_diem_multiplier': [0.4, 0.5, 0.6, 0.7],
+        'spending_limit_short': [70.0, 75.0, 80.0],
+        'spending_limit_medium': [110.0, 120.0, 130.0],
+        'spending_limit_long': [85.0, 90.0, 95.0],
     }
 
-    num_combinations = len(list(itertools.product(*experiment_params.values())))
-    print(f"--- Running Experiment on Model: {model_name} ---", file=sys.stderr)
-    print(f"Base config loaded. Testing {num_combinations} combinations...", file=sys.stderr)
+    print(f"--- Running One-at-a-Time (OAT) Tuning on Model: {model_name} ---", file=sys.stderr)
 
-    best_result = None
-    best_config = None
-
-    # 4. Run the experiments
-    for i, config_to_test in enumerate(generate_experiments(base_config, experiment_params)):
-        print(f"Running combination {i + 1}/{num_combinations}...", file=sys.stderr)
-
-        results = run_evaluation(model_name, config_to_test, test_cases)
-
-        if results:
-            # Determine the 'best' result: prioritize exact matches, then close matches, then lowest avg error.
-            if best_result is None or \
-               results['exact_matches'] > best_result['exact_matches'] or \
-               (results['exact_matches'] == best_result['exact_matches'] and \
-                results['close_matches'] > best_result['close_matches']) or \
-               (results['exact_matches'] == best_result['exact_matches'] and \
-                results['close_matches'] == best_result['close_matches'] and \
-                results['avg_error'] < best_result['avg_error']):
-
-                best_result = results
-                best_config = config_to_test
-
-    # 5. Output the best result as JSON to stdout
-    if best_result:
-        print("\n--- Experiment Complete ---", file=sys.stderr)
-        print("Best performing configuration found:", file=sys.stderr)
-        output = {
-            'best_performance': best_result,
-            'best_config': best_config
-        }
-        print(json.dumps(output, indent=2))
-    else:
-        print("Experiment failed to produce any results.", file=sys.stderr)
+    # 4. Establish a baseline with the default configuration
+    print("Establishing baseline performance with default config...", file=sys.stderr)
+    best_config = copy.deepcopy(base_config)
+    best_result = run_evaluation(model_name, best_config, test_cases)
+    if not best_result:
+        print("Error: Failed to get a baseline result.", file=sys.stderr)
         sys.exit(1)
+    
+    initial_result = copy.deepcopy(best_result)
+    print(f"Baseline - Exact: {best_result['exact_matches']}, Close: {best_result['close_matches']}, Avg Error: ${best_result['avg_error']:.2f}\n", file=sys.stderr)
+
+    # 5. Iterate through each parameter and tune it greedily
+    for param_name, values_to_test in experiment_params.items():
+        print(f"--- Tuning Parameter: {param_name} (current value: {best_config.get(param_name)}) ---", file=sys.stderr)
+        
+        for value in values_to_test:
+            # Create a test config based on the current best, but with one parameter changed
+            config_to_test = copy.deepcopy(best_config)
+            config_to_test[param_name] = value
+
+            # No need to re-test the current configuration
+            if config_to_test == best_config:
+                continue
+
+            results = run_evaluation(model_name, config_to_test, test_cases)
+
+            if results:
+                is_better = False
+                if results['exact_matches'] > best_result['exact_matches'] or \
+                   (results['exact_matches'] == best_result['exact_matches'] and \
+                    results['close_matches'] > best_result['close_matches']) or \
+                   (results['exact_matches'] == best_result['exact_matches'] and \
+                    results['close_matches'] == best_result['close_matches'] and \
+                    results['avg_error'] < best_result['avg_error']):
+                    is_better = True
+                
+                print(f"  Testing {param_name} = {value:<8} -> Exact: {results['exact_matches']:<4} | Avg Error: ${results['avg_error']:.2f}", file=sys.stderr, end='')
+
+                if is_better:
+                    print("  >> New best config found!", file=sys.stderr)
+                    best_result = results
+                    best_config = config_to_test
+                else:
+                    print("", file=sys.stderr)
+
+    # 6. Output the final results
+    print("\n--- OAT Tuning Complete ---", file=sys.stderr)
+    print("Initial performance:", file=sys.stderr)
+    print(f"  Exact: {initial_result['exact_matches']}, Close: {initial_result['close_matches']}, Avg Error: ${initial_result['avg_error']:.2f}", file=sys.stderr)
+    print("Best performing configuration found:", file=sys.stderr)
+    print(f"  Exact: {best_result['exact_matches']}, Close: {best_result['close_matches']}, Avg Error: ${best_result['avg_error']:.2f}", file=sys.stderr)
+    
+    output = {
+        'best_performance': best_result,
+        'best_config': best_config
+    }
+    print("\n" + json.dumps(output, indent=2))
 
 if __name__ == "__main__":
     main()
