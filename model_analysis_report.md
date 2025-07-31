@@ -249,3 +249,17 @@ The model was surprisingly successful in lowering the average error, establishin
     - **Uninterpretable and Volatile:** The model is effectively a "black box." Its success comes from a fragile and complex balance of parameters, not from a clear, reverse-engineered logical principle. This makes it difficult to understand, maintain, or build upon.
     - **Overfitting to the Average:** The model is a classic example of optimizing for a single metric (`avg_error`) at the expense of general reliability. It reduced the average error by introducing new, severe failure modes, making it less trustworthy overall despite the better headline number.
     - **Strategic Dead End:** Despite its record-breaking performance, this model represents another dead end. Its success is not based on sound logic, and its complexity is a major liability. It reinforced the idea that the project needed to abandon this "kitchen sink" approach and return to simpler, more interpretable logic based on core insights like the `v12` "bonus".
+
+## Model Analysis: `v18_iter_11`
+### 1. Attributes & Purpose
+`v18_iter_11` represents a drastic simplification and a return to first principles after the complex and volatile "kitchen sink" models that preceded it. It appears to have been designed to isolate and test a single hypothesis: that the `overspending_penalty_rate` feature (introduced disastrously in `v15`) was fundamentally sound, but its performance was being obscured by interactions with other complex features. This model strips away all other recent additions (`efficiency_spending_interaction_factor`, tiered bonuses) and uses a simple, hardcoded configuration focused on this one penalty mechanism. Its purpose was to give this logic a clean environment to prove its worth.
+### 2. Performance Analysis
+The model was a catastrophic and unambiguous failure. 
+- **Average Absolute Error:** The performance data shows the average absolute error skyrocketed to **~$712**. This is a severe regression, even worse than the initial failure of this feature in `v15` (~$611) and a complete reversal of all progress made since the `v12` breakthrough.
+- **Fundamental Logic Flaw:** The `experiment-log.md` reveals a critical and fatal flaw. The model began producing large **negative reimbursement values** for certain cases (e.g., Case #638, error >$2100). This shows that the `overspending_penalty_rate` logic is not merely poorly tuned, but fundamentally broken. It can generate penalties that vastly outweigh the reimbursement itself, leading to absurd and incorrect negative outputs.
+### 3. Conclusion
+- **Successes:**
+    - **Definitive Failure:** The only "success" of this model was in how clearly it failed. It provided the final, undeniable data point that the entire feature concept of an `overspending_penalty_rate` is a strategic dead end and must be abandoned.
+- **Failures:**
+    - **Catastrophic Performance:** The model produced one of the highest error rates of the entire project, confirming its logic is invalid.
+    - **Confirmation of a Bad Strategy:** It definitively proved that the project's pivot away from the successful `v12` "overspending bonus" insight was a mistake. This model marks the end of a long and failed detour into an alternative, and fundamentally flawed, penalty system.
