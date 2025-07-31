@@ -11,127 +11,127 @@ identifies the best performing values found during the trials.
 This section breaks down the performance for each hyperparameter individually, showing its correlation with the performance score and listing the top values discovered.
 
 ### mileage_rate_long
-- **Sensitivity (Correlation with Score)**: `+0.041`
+- **Sensitivity (Correlation with Score)**: `+0.013`
 - **Top 5 Performing Values**:
-  - `value: 0.4837` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.4837` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.4837` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.4837` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.4837` (Score: 1494, E: 2, C: 7, AE: 576.23)
+  - `value: 0.5001` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 0.5001` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 0.5001` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 0.5001` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 0.5001` (Score: 1531, E: 2, C: 8, AE: 548.76)
 
 ### mileage_rate_medium
-- **Sensitivity (Correlation with Score)**: `+0.089`
+- **Sensitivity (Correlation with Score)**: `+0.106`
 - **Top 5 Performing Values**:
-  - `value: 0.6265` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.6265` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.6265` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.6265` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.6264` (Score: 1494, E: 2, C: 7, AE: 576.23)
+  - `value: 0.6098` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 0.6098` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 0.6098` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 0.6098` (Score: 1531, E: 2, C: 8, AE: 548.76)
+  - `value: 0.6097` (Score: 1531, E: 2, C: 8, AE: 548.76)
 
 ### mileage_rate_short
-- **Sensitivity (Correlation with Score)**: `+0.085`
+- **Sensitivity (Correlation with Score)**: `+0.001`
 - **Top 5 Performing Values**:
-  - `value: 0.6289` (Score: 1485, E: 2, C: 6, AE: 575.47)
-  - `value: 0.6239` (Score: 1484, E: 2, C: 6, AE: 575.85)
-  - `value: 0.6214` (Score: 1484, E: 2, C: 6, AE: 576.04)
-  - `value: 0.6202` (Score: 1484, E: 2, C: 6, AE: 576.13)
-  - `value: 0.6195` (Score: 1484, E: 2, C: 6, AE: 576.18)
+  - `value: 0.5802` (Score: 1521, E: 2, C: 7, AE: 548.75)
+  - `value: 0.5802` (Score: 1521, E: 2, C: 7, AE: 548.75)
+  - `value: 0.5802` (Score: 1521, E: 2, C: 7, AE: 548.75)
+  - `value: 0.5802` (Score: 1521, E: 2, C: 7, AE: 548.76)
+  - `value: 0.5801` (Score: 1521, E: 2, C: 7, AE: 548.76)
 
 ### overspending_per_diem_multiplier
-- **Sensitivity (Correlation with Score)**: `+0.068`
+- **Sensitivity (Correlation with Score)**: `+0.051`
 - **Top 5 Performing Values**:
-  - `value: 0.6485` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.6485` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.6485` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.6485` (Score: 1494, E: 2, C: 7, AE: 576.24)
-  - `value: 0.6484` (Score: 1494, E: 2, C: 7, AE: 576.24)
+  - `value: 0.7014` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 0.7014` (Score: 1531, E: 2, C: 8, AE: 548.76)
+  - `value: 0.7014` (Score: 1531, E: 2, C: 8, AE: 548.76)
+  - `value: 0.7014` (Score: 1531, E: 2, C: 8, AE: 548.76)
+  - `value: 0.7014` (Score: 1531, E: 2, C: 8, AE: 548.76)
 
 ### per_diem_long
-- **Sensitivity (Correlation with Score)**: `-0.168`
+- **Sensitivity (Correlation with Score)**: `+0.004`
 - **Top 5 Performing Values**:
-  - `value: 87.8304` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 87.8304` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 87.8304` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 87.8304` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 87.8304` (Score: 1494, E: 2, C: 7, AE: 576.23)
+  - `value: 90.0141` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 90.0141` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 90.0141` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 90.0141` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 90.0141` (Score: 1531, E: 2, C: 8, AE: 548.75)
 
 ### per_diem_medium
-- **Sensitivity (Correlation with Score)**: `+0.000`
+- **Sensitivity (Correlation with Score)**: `+0.001`
 - **Top 5 Performing Values**:
-  - `value: 120.0002` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 120.0002` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 120.0002` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 120.0002` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 120.0002` (Score: 1494, E: 2, C: 7, AE: 576.23)
+  - `value: 120.0000` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 120.0000` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 120.0000` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 120.0000` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 120.0000` (Score: 1531, E: 2, C: 8, AE: 548.75)
 
 ### per_diem_short
-- **Sensitivity (Correlation with Score)**: `+0.033`
+- **Sensitivity (Correlation with Score)**: `-0.017`
 - **Top 5 Performing Values**:
-  - `value: 102.6500` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 102.6500` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 102.6500` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 102.6500` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 102.9625` (Score: 1484, E: 2, C: 6, AE: 576.18)
+  - `value: 94.8614` (Score: 1531, E: 2, C: 8, AE: 549.24)
+  - `value: 94.8614` (Score: 1531, E: 2, C: 8, AE: 549.24)
+  - `value: 94.8614` (Score: 1531, E: 2, C: 8, AE: 549.24)
+  - `value: 94.8614` (Score: 1531, E: 2, C: 8, AE: 549.24)
+  - `value: 94.8614` (Score: 1531, E: 2, C: 8, AE: 549.24)
 
 ### receipt_min_threshold
-- **Sensitivity (Correlation with Score)**: `-0.003`
+- **Sensitivity (Correlation with Score)**: `-0.032`
 - **Top 5 Performing Values**:
-  - `value: 9.9688` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 10.0000` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 10.0000` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 10.0000` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 10.0000` (Score: 1494, E: 2, C: 7, AE: 576.23)
+  - `value: 8.0312` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 8.0000` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 8.0000` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 8.0000` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 8.0000` (Score: 1531, E: 2, C: 8, AE: 548.75)
 
 ### receipt_pct_long
-- **Sensitivity (Correlation with Score)**: `-0.071`
+- **Sensitivity (Correlation with Score)**: `-0.117`
 - **Top 5 Performing Values**:
-  - `value: 0.4668` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.4668` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.4668` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.4668` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.4668` (Score: 1494, E: 2, C: 7, AE: 576.23)
+  - `value: 0.3243` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 0.3243` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 0.3243` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 0.3243` (Score: 1531, E: 2, C: 8, AE: 548.76)
+  - `value: 0.3243` (Score: 1531, E: 2, C: 8, AE: 548.76)
 
 ### receipt_pct_medium
-- **Sensitivity (Correlation with Score)**: `-0.093`
+- **Sensitivity (Correlation with Score)**: `-0.158`
 - **Top 5 Performing Values**:
-  - `value: 0.6000` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.6000` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.6000` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.6000` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.6000` (Score: 1494, E: 2, C: 7, AE: 576.23)
+  - `value: 0.6000` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 0.6000` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 0.6000` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 0.6000` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 0.6000` (Score: 1531, E: 2, C: 8, AE: 548.75)
 
 ### receipt_pct_short
-- **Sensitivity (Correlation with Score)**: `-0.088`
+- **Sensitivity (Correlation with Score)**: `+0.385`
 - **Top 5 Performing Values**:
-  - `value: 0.4159` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.4159` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.4159` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.4159` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 0.4160` (Score: 1494, E: 2, C: 7, AE: 576.23)
+  - `value: 0.7238` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 0.7238` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 0.7238` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 0.7238` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 0.7239` (Score: 1531, E: 2, C: 8, AE: 548.75)
 
 ### spending_limit_long
-- **Sensitivity (Correlation with Score)**: `+0.242`
+- **Sensitivity (Correlation with Score)**: `+0.212`
 - **Top 5 Performing Values**:
-  - `value: 105.0000` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 105.0000` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 105.0000` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 105.0000` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 105.0000` (Score: 1494, E: 2, C: 7, AE: 576.23)
+  - `value: 105.0000` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 105.0000` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 105.0000` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 105.0000` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 105.0000` (Score: 1531, E: 2, C: 8, AE: 548.75)
 
 ### spending_limit_medium
-- **Sensitivity (Correlation with Score)**: `-0.030`
+- **Sensitivity (Correlation with Score)**: `-0.624`
 - **Top 5 Performing Values**:
-  - `value: 110.0049` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 110.0000` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 108.7500` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 110.6250` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 109.3750` (Score: 1494, E: 2, C: 7, AE: 576.23)
+  - `value: 100.0195` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 100.0000` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 100.0000` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 100.0000` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 100.0000` (Score: 1531, E: 2, C: 8, AE: 548.75)
 
 ### spending_limit_short
-- **Sensitivity (Correlation with Score)**: `-0.855`
+- **Sensitivity (Correlation with Score)**: `-0.957`
 - **Top 5 Performing Values**:
-  - `value: 60.0000` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 60.0000` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 60.0000` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 60.0000` (Score: 1494, E: 2, C: 7, AE: 576.23)
-  - `value: 60.0000` (Score: 1494, E: 2, C: 7, AE: 576.23)
+  - `value: 60.0000` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 60.0781` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 60.0391` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 60.0195` (Score: 1531, E: 2, C: 8, AE: 548.75)
+  - `value: 60.0098` (Score: 1531, E: 2, C: 8, AE: 548.75)
