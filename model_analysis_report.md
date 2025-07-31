@@ -62,3 +62,20 @@ The results from `experiment-log.md` and `model_performance_tracker.jsonl` confi
     - **Validated the Analytical Loop:** Its success validated the new methodology: tune a model, analyze the sensitivity of its parameters, and then apply targeted refinements based on those insights. This hybrid approach proved superior to blind optimization.
 - **Failures:**
     - **Incomplete Solution:** An average error of over $500, while an improvement, was still unacceptably high. The model fixed one glaring issue (the overspending penalty) but did not address other fundamental flaws in the calculation logic. It highlighted that while parameter tuning and refinement were valuable, the model was still missing key logical components needed to handle all cases correctly.
+
+## Model Analysis: `v7_final_model`
+### 1. Attributes & Purpose
+`v7_final_model` represents a strategic decision to consolidate the gains made through the iterative tuning and analysis process. After `v6_refined_logic` proved that targeted manual adjustments could outperform broad automated tuning, `v7` was created to serve as a new, stable, and improved baseline. Its purpose was to hardcode the most effective parameters discovered so far—specifically the `overspending_per_diem_multiplier` and `spending_limit_short` identified from analyzing `v6`'s tuning results. This model was not about introducing new logic, but about creating a definitive, hand-tuned version to act as the foundation for all subsequent iterative models (`v8` through `v12+`).
+
+### 2. Performance Analysis
+The performance data in `experiment-log.md` shows that `v7_final_model` successfully lowered the error floor once again.
+- **Average Absolute Error:** The model consistently brought the average absolute error down from the ~$580 range of its predecessor to a significantly better range of **$500-$540**. This was another major step down in error.
+- **Error Reduction:** The same high-error cases persisted, but their error magnitude was further reduced. For instance, the error for Case #149 dropped from ~$1400 in `v6` to the ~$1280-$1340 range in `v7` runs. This demonstrated that while the core logic was still flawed for these cases, the parameter refinement was moving the model in the right direction across the board.
+- **Point of Diminishing Returns:** The success of this model also highlighted that simply tuning the existing parameters was reaching its limit. The error was still high, and further major improvements would likely require introducing new features and logical pathways rather than just refining the existing ones.
+
+### 3. Conclusion
+- **Successes:**
+    - **New Performance Baseline:** `v7_final_model` successfully established a new, much-improved performance baseline, breaking the $550 error barrier and providing a solid foundation for future iterations.
+    - **Confirmed Refinement Strategy:** It provided the final confirmation that the best path forward was a hybrid approach: use automated tuning to find sensitive parameters, then use analysis to make targeted, manual refinements and lock in those gains.
+- **Failures:**
+    - **Incomplete Logic:** The model's primary failure was that it was still just a better-tuned version of a fundamentally incomplete logic structure. An average error of ~$500 was still far from a viable solution. It made it clear that the project had to move beyond parameter tuning and start incorporating new, more complex logical components to handle the remaining high-error cases.
