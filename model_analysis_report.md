@@ -45,3 +45,20 @@ The performance data from `model_performance_tracker.jsonl` and `experiment-log.
 - **Failures:**
     - **Failure to Improve:** The model starkly demonstrated that hyperparameter tuning is not a silver bullet. Applying it to a fundamentally flawed logic structure yielded no meaningful improvement in accuracy.
     - **Strategic Insight:** This failure was crucial, as it shifted the project's focus away from simple parameter optimization and toward a more critical analysis of the calculation logic. It proved that new features and a revised logical structure were needed, paving the way for subsequent models that began to significantly reduce the average error.
+
+## Model Analysis: `v6_refined_logic`
+### 1. Attributes & Purpose
+`v6_refined_logic` represents a crucial pivot in the project's strategy. Following the failure of `v5_tuned_logic` to improve performance through automated tuning alone, this model was the first to incorporate a manual, analytical refinement step. After examining the `tuning_sensitivity_report_v5_tuned_logic_results.md`, it became clear that the `overspending_per_diem_multiplier` was a highly sensitive parameter that was negatively impacting the score. The purpose of `v6_refined_logic` was to test the hypothesis that a targeted, manual adjustment to this single, impactful parameter could yield a greater improvement than another round of broad, automated tuning. The model's default configuration in `trainer/models/v6_refined_logic.py` reflects this intentional change.
+
+### 2. Performance Analysis
+The results from `experiment-log.md` and `model_performance_tracker.jsonl` confirm that this analytical approach was successful.
+- **Average Absolute Error:** The model achieved a significant reduction in error, bringing the average absolute error down from the consistent ~$620 range of its predecessors to a much-improved range of **$500-$580**. This was the first substantial performance gain in the project.
+- **Error Reduction:** While the same high-error cases persisted (e.g., #149, #513), the magnitude of the errors was noticeably reduced. For example, the error for Case #149 dropped from over $1400 to under $1300 in some runs.
+- **Core Insight:** The improvement was almost entirely attributable to the increase in the `overspending_per_diem_multiplier`. This demonstrated that the previous models were penalizing overspending far too harshly, and a more moderate penalty was a step in the right direction.
+
+### 3. Conclusion
+- **Successes:**
+    - **First Significant Improvement:** This model was the first to meaningfully lower the average error, breaking the $600+ barrier and proving that progress was possible.
+    - **Validated the Analytical Loop:** Its success validated the new methodology: tune a model, analyze the sensitivity of its parameters, and then apply targeted refinements based on those insights. This hybrid approach proved superior to blind optimization.
+- **Failures:**
+    - **Incomplete Solution:** An average error of over $500, while an improvement, was still unacceptably high. The model fixed one glaring issue (the overspending penalty) but did not address other fundamental flaws in the calculation logic. It highlighted that while parameter tuning and refinement were valuable, the model was still missing key logical components needed to handle all cases correctly.
