@@ -1,18 +1,21 @@
 #!/bin/bash
 # This script automates the process of:
 # 1. Running hyperparameter tuning experiments for a given model.
-# 2. Updating the solution's configuration file with the best parameters found.
-# 3. Evaluating the performance of the model with the BEST parameters and appending a report to the plan.
+# 2. Optionally saving the sensitivity report to a specified file.
+# 3. Updating the solution's configuration file with the best parameters found.
+# 4. Evaluating the performance of the model with the BEST parameters and appending a report to the plan.
 set -e # Exit immediately if a command exits with a non-zero status.
 
 # --- Configuration ---
 # Check if a model name was provided. If not, print usage and exit.
 if [ -z "$1" ]; then
     echo "Error: No model name provided. Please specify a model name as the first argument." >&2
-    echo "Usage: ./run_experiments.sh <model_name>" >&2
+    echo "Usage: ./run_experiments.sh <model_name> [output_report_filename]" >&2
     exit 1
 fi
+
 MODEL_NAME="$1"
+REPORT_FILENAME="$2" # Optional: a filename to save the sensitivity report to.
 
 EXPERIMENT_TITLE="Automated Experiment Run: $(date)"
 ANALYSIS_TEXT="This report was generated automatically by run_experiments.sh. It evaluates the model's performance using the best configuration found during the hyperparameter tuning process. This optimal configuration has been saved to 'solution/best_config.json' and was used for this evaluation."
@@ -33,6 +36,19 @@ if ! echo "$best_result_json" | jq -e . >/dev/null 2>&1; then
     echo "Error: trainer/tuner.py did not produce valid JSON. Aborting. Output was:" >&2
     echo "$best_result_json" >&2
     exit 1
+fi
+
+# --- Sensitivity Report Handling ---
+# The tuner script generates 'tuning_sensitivity_report.md'.
+# If a second argument was provided to this script, rename the report.
+if [ -n "$REPORT_FILENAME" ]; then
+    if [ -f "tuning_sensitivity_report.md" ]; then
+        echo "--- Saving sensitivity report to: ${REPORT_FILENAME} ---"
+        mv tuning_sensitivity_report.md "${REPORT_FILENAME}"
+        echo "Report saved."
+    else
+        echo "Warning: 'tuning_sensitivity_report.md' not found. Cannot save report." >&2
+    fi
 fi
 
 # --- Performance Logging ---

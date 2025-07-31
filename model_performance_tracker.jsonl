@@ -6,3 +6,4 @@
 {"model_name":"v5_tuned_logic","total_cases":1000,"exact_matches":2,"close_matches":8,"avg_error":620.8114839564583}
 {"model_name":"v6_refined_logic","total_cases":1000,"exact_matches":2,"close_matches":8,"avg_error":620.8114839564583}
 {"model_name":"v7_final_model","total_cases":1000,"exact_matches":3,"close_matches":8,"avg_error":500.83273914353936}
+{"model_name":"v7_final_model","total_cases":1000,"exact_matches":3,"close_matches":8,"avg_error":500.8328940566799}
