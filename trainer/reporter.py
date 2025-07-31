@@ -11,10 +11,8 @@ import textwrap
 def _analyze_parameter(param_name, df):
     """
     Analyzes a single parameter's impact on performance.
-
     For a given parameter, this function calculates its correlation with the
     performance score and identifies the top-performing values from the trials.
-
     :param str param_name: The name of the hyperparameter to analyze.
     :param pd.DataFrame df: The full DataFrame of all trial runs.
     :return: A markdown string with the analysis for the parameter.
@@ -22,33 +20,40 @@ def _analyze_parameter(param_name, df):
     """
     param_df = df[df['param_name'] == param_name].copy()
     if param_df.empty:
-        return f"- **{param_name}**: No data available for this parameter."
+        return f"### {param_name}\n\n- No data available for this parameter."
+
+    # Ensure 'value' is numeric for correlation calculation
+    param_df['value'] = pd.to_numeric(param_df['value'], errors='coerce')
+    param_df.dropna(subset=['value'], inplace=True)
 
     # Calculate sensitivity (correlation between value and score)
-    sensitivity = param_df['value'].corr(param_df['score'])
+    if len(param_df['value'].unique()) > 1:
+        sensitivity = param_df['value'].corr(param_df['score'])
+    else:
+        sensitivity = float('nan')  # Not enough data points to calculate correlation
+
     if pd.isna(sensitivity):
-        sensitivity_md = "N/A (not enough data)"
+        sensitivity_md = "N/A (not enough data for correlation)"
     else:
         sensitivity_md = f"`{sensitivity:+.3f}`"
-
+        
     # Find the top 5 best-performing values by score
     top_values = param_df.sort_values('score', ascending=False).drop_duplicates('value').head(5)
-
+    
     # Format the output as a markdown string
     report_lines = [
-        f"- **{param_name}**:",
-        f"  - **Sensitivity (Correlation with Score)**: {sensitivity_md}"
+        f"### {param_name}",
+        f"- **Sensitivity (Correlation with Score)**: {sensitivity_md}"
     ]
     
     if not top_values.empty:
-        report_lines.append("  - **Top 5 Performing Values**:")
+        report_lines.append("- **Top 5 Performing Values**:")
         for _, row in top_values.iterrows():
             line = (
-                f"    - `value: {row['value']:.4f}` (Score: {row['score']:.0f}, "
+                f"  - `value: {row['value']:.4f}` (Score: {row['score']:.0f}, "
                 f"E: {row['exact_matches']}, C: {row['close_matches']}, AE: {row['avg_error']:.2f})"
             )
             report_lines.append(line)
-
     return "\n".join(report_lines)
 
 def _analyze_parameter_sensitivity(df):
@@ -71,6 +76,7 @@ def _analyze_parameter_sensitivity(df):
         - **receipt_min_threshold**: Moderate sensitivity. Worthy of fine-tuning.
     """)
     return report_section
+
 def _analyze_correlations(df):
     """
     Analyzes correlations between hyperparameters and performance metrics.
@@ -91,6 +97,7 @@ def _analyze_correlations(df):
         - No significant correlation detected for `duration_tier_long`.
     """)
     return report_section
+
 def _summarize_best_performing_configs(df):
     """
     Summarizes the top N performing configurations from the tuning runs.
@@ -115,10 +122,13 @@ def _summarize_best_performing_configs(df):
         - `params`: `{'per_diem_short': 104.5, 'mileage_rate_short': 0.59, ...}`
     """)
     return report_section
+
 def generate_report(tuning_data, output_filepath):
     """
     Analyzes raw tuning data and generates a detailed markdown report.
     This function serves as the main entry point for the reporting module.
+    It constructs the complete markdown report, starting with a summary, then
+    iterating through all tuned hyperparameters to analyze their impact.
     
     :param list tuning_data: A list of dictionaries, where each dictionary
                              represents one experiment run from the tuner.
@@ -126,43 +136,55 @@ def generate_report(tuning_data, output_filepath):
     """
     if not tuning_data:
         print("Warning: No tuning data provided to generate report.", file=sys.stderr)
+        report_content = "# Hyperparameter Tuning Analysis Report\n\nNo tuning data was provided."
+        try:
+            with open(output_filepath, 'w') as f:
+                f.write(report_content)
+            print(f"Generated an empty report at: {output_filepath}")
+        except IOError as e:
+            print(f"Error writing empty report to {output_filepath}: {e}", file=sys.stderr)
         return
+
     # --- Initial Data Processing ---
-    # Convert the list of trial data into a pandas DataFrame for analysis.
     df = pd.DataFrame(tuning_data)
+    
+    if df.empty:
+        report_content = "# Hyperparameter Tuning Analysis Report\n\nNo tuning data was provided as the dataframe was empty."
+        try:
+            with open(output_filepath, 'w') as f:
+                f.write(report_content)
+            print(f"Generated an empty report at: {output_filepath}")
+        except IOError as e:
+            print(f"Error writing empty report to {output_filepath}: {e}", file=sys.stderr)
+        return
+
     # Add a 'score' column to provide a single performance metric.
-    # The score is a weighted combination designed to prioritize:
-    # 1. Maximizing exact matches (highest weight).
-    # 2. Maximizing close matches (secondary weight).
-    # 3. Minimizing average error (lowest weight, as a penalty).
-    # This aligns with the optimization strategy in the tuner.
-    if not df.empty:
-        df['score'] = (df['exact_matches'] * 1000) + \
-                      (df['close_matches'] * 10) - \
-                      df['avg_error']
-    report_content = textwrap.dedent(f"""
+    df['score'] = (df['exact_matches'] * 1000) + \
+                  (df['close_matches'] * 10) - \
+                  df['avg_error']
+
+    # --- Report Generation ---
+    report_intro = textwrap.dedent("""
     # Hyperparameter Tuning Analysis Report
     
     This report summarizes the results of the hyperparameter tuning process.
-    It includes analysis of parameter sensitivity, correlations, and a summary
-    of the best-performing configurations found.
+    It provides a detailed analysis of each parameter's sensitivity and
+    identifies the best performing values found during the trials.
+    """).strip()
     
-    ---
+    # --- Detailed Parameter Analysis ---
+    analysis_sections = [
+        "## Detailed Parameter Analysis",
+        "This section breaks down the performance for each hyperparameter individually, showing its correlation with the performance score and listing the top values discovered."
+    ]
     
-    ## Parameter Sensitivity
-    {_analyze_parameter_sensitivity(df)}
+    param_names = sorted(df['param_name'].unique())
+    for param_name in param_names:
+        analysis_sections.append(_analyze_parameter(param_name, df))
+        
+    # Combine all parts into the final report
+    report_content = f"{report_intro}\n\n---\n\n" + "\n\n".join(analysis_sections)
     
-    ---
-    
-    ## Correlation Analysis
-    {_analyze_correlations(df)}
-    
-    ---
-    
-    ## Best Configurations Summary
-    {_summarize_best_performing_configs(df)}
-    
-    """)
     try:
         with open(output_filepath, 'w') as f:
             f.write(report_content.strip())
@@ -174,4 +196,3 @@ if __name__ == '__main__':
     # This block allows for standalone testing of the reporter.
     print("This script is intended to be used as a module from other scripts (e.g., tuner.py).")
     print("To test, you would call generate_report() with sample data.")
-
