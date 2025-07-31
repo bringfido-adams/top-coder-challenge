@@ -183,6 +183,6 @@ def generate_report(tuning_data, output_filepath):
         
 if __name__ == '__main__':
     # This block allows for standalone testing of the reporter.
-    print("This script is intended to be used as a module from other scripts (e.g., tuner.py).")
-    print("To test, you would call generate_report() with sample data.")
+    print("This script is intended to be used as a module from other scripts (e.g., tuner.py).", file=sys.stderr)
+    print("To test, you would call generate_report() with sample data.", file=sys.stderr)
 
