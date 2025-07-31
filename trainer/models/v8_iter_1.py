@@ -1,39 +1,40 @@
-# This model implements the logic from v2_overspending.py but makes all magic
-# numbers configurable. It adheres to the standard model interface.
+# This model is v8_iter_1, an iteration on the v7 model, with parameters
+# adjusted based on the latest tuning report.
 def get_config():
     """
-    Returns the default configuration for the v7 final model.
-    These parameters are based on a final analysis of the v6 tuning report,
-    making a key adjustment to the most sensitive parameter.
+    Returns the default configuration for the v8_iter_1 model.
+    These parameters are based on an analysis of the v7 tuning report.
+    Specifically, `overspending_per_diem_multiplier` and `spending_limit_short`
+    were adjusted to their best-performing values from that report.
     """
     return {
         # --- Duration Tiers ---
         # Trips are categorized as short, medium, or long.
         'duration_tier_medium': 4,  # Trips >= this many days are medium.
         'duration_tier_long': 7,    # Trips >= this many days are long.
-        # --- Per Diem Rates (Finalized from v6 run) ---
+        # --- Per Diem Rates (Inherited from v7) ---
         # Base daily reimbursement amount.
         'per_diem_short': 102.5123,
         'per_diem_medium': 140.0,
         'per_diem_long': 90.0193,
-        # --- Mileage Rates (Finalized from v6 run) ---
+        # --- Mileage Rates (Inherited from v7) ---
         # Reimbursement per mile traveled.
         'mileage_rate_short': 0.6292,
         'mileage_rate_medium': 0.6534,
         'mileage_rate_long': 0.5001,
-        # --- Receipt Handling (Finalized from v6 run) ---
+        # --- Receipt Handling (Inherited from v7) ---
         # Percentage of receipt amount to reimburse.
         'receipt_pct_short': 0.4,
         'receipt_pct_medium': 0.6,
         'receipt_pct_long': 0.3243,
         'receipt_min_threshold': 10.0,  # Receipts below this are ignored.
-        # --- Overspending Penalties (Finalized from v6 run) ---
+        # --- Overspending Penalties (Adjusted based on v7 tuning) ---
         # Daily spending limits beyond which penalties apply.
-        'spending_limit_short': 75.0,
+        'spending_limit_short': 60.0,
         'spending_limit_medium': 100.0,
         'spending_limit_long': 105.0,
-        # This was the most sensitive parameter. Adjusted to the best-performing value from the report.
-        'overspending_per_diem_multiplier': 0.6959,
+        # This was a highly sensitive parameter. Adjusted to the best-performing value from the report.
+        'overspending_per_diem_multiplier': 0.7814,
         # --- Bonuses (from original hypothesis, not tuned in this version) ---
         # General efficiency bonus for miles/day in a sweet spot.
         'efficiency_bonus_amount': 100.0,
