@@ -323,3 +323,56 @@ Case #327: Input: (d:7, m:1089, r:$1026.25)
 Case #956: Input: (d:7, m:756, r:$1473.59)
   Expected: $1961.96, Got: $690.57, Error: $1271.39
     ```
+
+
+    ## Automated Experiment Run: Thu Jul 31 04:31:15 PM CDT 2025
+    **Model:** `v6_refined_logic`
+    **Configuration:**
+    ```json
+    {
+  "duration_tier_medium": 4,
+  "duration_tier_long": 7,
+  "per_diem_short": 102.51233294067383,
+  "per_diem_medium": 140,
+  "per_diem_long": 90.01927009162902,
+  "mileage_rate_short": 0.629240478515625,
+  "mileage_rate_medium": 0.6533805664062501,
+  "mileage_rate_long": 0.5001158691406251,
+  "receipt_pct_short": 0.4,
+  "receipt_pct_medium": 0.6,
+  "receipt_pct_long": 0.3242718261718754,
+  "receipt_min_threshold": 10,
+  "spending_limit_short": 75,
+  "spending_limit_medium": 100,
+  "spending_limit_long": 105,
+  "overspending_per_diem_multiplier": 0.4959,
+  "efficiency_bonus_amount": 100,
+  "efficiency_bonus_min_miles_per_day": 180,
+  "efficiency_bonus_max_miles_per_day": 220,
+  "sweet_spot_combo_bonus_amount": 200,
+  "sweet_spot_combo_days": 5,
+  "sweet_spot_combo_min_miles_per_day": 180,
+  "sweet_spot_combo_max_spending_per_day": 100
+}
+    ```
+    **Analysis:**
+    This report was generated automatically by run_experiments.sh. It evaluates the model's performance using the best configuration found during the hyperparameter tuning process. This optimal configuration has been saved to 'solution/best_config.json' and was used for this evaluation.
+    **Results:**
+    ```
+    --- Automated Experiment Run: Thu Jul 31 04:31:15 PM CDT 2025 Evaluation Results ---
+Total Cases:       1000
+Exact Matches (<= $0.01): 2 (0.20%)
+Close Matches (<= $1.00): 8 (0.80%)
+Average Abs. Error:    $620.81
+    --- Top 5 High-Error Cases ---
+Case #149: Input: (d:7, m:1006, r:$1181.33)
+  Expected: $2279.82, Got: $815.60, Error: $1464.22
+Case #513: Input: (d:8, m:1025, r:$1031.33)
+  Expected: $2214.64, Got: $869.74, Error: $1344.90
+Case #669: Input: (d:7, m:1033, r:$1013.03)
+  Expected: $2119.83, Got: $829.10, Error: $1290.73
+Case #327: Input: (d:7, m:1089, r:$1026.25)
+  Expected: $2132.85, Got: $857.11, Error: $1275.74
+Case #956: Input: (d:7, m:756, r:$1473.59)
+  Expected: $1961.96, Got: $690.57, Error: $1271.39
+    ```
