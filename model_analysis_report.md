@@ -182,3 +182,18 @@ The performance data for `v13_iter_6` from `experiment-log.md` and `model_perfor
 - **Failures:**
     - **Failed Feature:** The `efficiency_spending_interaction_factor` was a failure. It did not improve accuracy and, in most cases, made it slightly worse. This provided the valuable lesson that not all qualitative insights from interviews would translate into simple, effective features.
     - **Reinforced Previous Findings:** Its failure re-emphasized that the single most important discovery so far was the accidental `v12` insight about the overspending "bonus." The project's focus needed to shift to understanding and building upon that breakthrough, rather than introducing unrelated features.
+
+## Model Analysis: `v14_iter_7`
+### 1. Attributes & Purpose
+`v14_iter_7` represents a continuation of the flawed feature engineering path started by `v13`. Instead of integrating the critical `v12` breakthrough (the overspending "bonus"), this model appears to have layered more complexity on top of the existing, underperforming structure. Its primary new attribute was the introduction of **tiered efficiency bonuses** (`efficiency_bonus_short`, `efficiency_bonus_medium`, `efficiency_bonus_long`), likely in an attempt to see if a more granular bonus system could succeed where the `v13` interaction factor had failed.
+### 2. Performance Analysis
+The performance data for `v14_iter_7` confirms that this strategy was unsuccessful.
+- **Average Absolute Error:** The model's average error was consistently poor, typically ranging from **~$489 to ~$555**. This is a significant regression from the ~$337 breakthrough achieved by `v12` and shows no meaningful improvement over other pre-breakthrough models.
+- **Strategic Misstep:** Examination of the tuned configurations in `experiment-log.md` shows that the `overspending_per_diem_multiplier` was consistently tuned to values less than 1 (e.g., ~0.78). This confirms that the model completely missed and failed to incorporate the single most important discovery made by the `v12` tuner.
+- **Feature Ineffectiveness:** The new tiered efficiency bonuses, much like the interaction factor they were built upon, had no positive impact on the model's accuracy.
+### 3. Conclusion
+- **Successes:**
+    - **Strategic Lesson:** The only "success" of this model was the clear lesson it provided through its failure. It powerfully demonstrated that layering new, unproven features on top of a known flawed foundation is an ineffective strategy.
+- **Failures:**
+    - **Performance Regression:** The model failed to improve performance and, in fact, performed worse than the accidental breakthrough of `v12`.
+    - **Ignoring Key Data:** Its development ignored the most critical data point available: the overspending "bonus" insight. This highlights a critical flaw in the project's analytical loop at this stage—failing to recognize, validate, and build upon major discoveries.
