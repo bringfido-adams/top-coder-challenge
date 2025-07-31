@@ -313,3 +313,21 @@ The model's performance was a catastrophic failure, as documented in `experiment
     - **Catastrophic Performance:** The model produced an unacceptably high error rate, reversing previous progress.
     - **Confirmed a Broken Architecture:** It provided the final, definitive proof that the entire line of feature engineering based on an `overspending_penalty_rate` is a strategic dead end.
     - **Failure to Adapt:** The creation of this model highlights a persistent strategic failure to learn from data. It represents a costly and pointless continuation of a failed experimental path, diverting resources from analyzing and building upon the last major breakthrough (the `v12` "overspending bonus").
+
+## Model Analysis: `v22_iter_15`
+### 1. Attributes & Purpose
+`v22_iter_15` represents the final, unsuccessful attempt to salvage the complex, feature-heavy architecture that began with `v13`. Instead of reverting to the simpler, more successful logic of `v12`, this model introduced yet another layer of complexity: tiered interaction factors (`interaction_factor_short`, `interaction_factor_medium`, `interaction_factor_long`). It retained the fundamentally flawed `overspending_penalty_rate` system. The purpose seems to have been a last-ditch effort to see if an even more granular and complex set of interactions could finally find a stable, high-performing configuration for this volatile architecture.
+
+### 2. Performance Analysis
+The model was a comprehensive failure, representing a significant step backward in performance.
+- **Average Absolute Error:** The model's average absolute error was **~$456**, as documented in `model_performance_tracker.jsonl`. This is a major regression, performing significantly worse than the `v12` breakthrough (~$337), the `v17` record-holder (~$315), and even the partially successful `v19` (~$384).
+- **Volatile and Unreliable:** The `experiment-log.md` for this model reveals a highly unstable error profile. While it avoided the negative reimbursements that plagued `v18` through `v21`, it introduced new, extreme errors. It severely *over-reimbursed* on some cases (e.g., #167, #358, with errors >$1200) while still severely *under-reimbursing* others. This indicates the new interaction factors did not fix the core logic, but instead created new, unpredictable failure modes.
+- **Strategic Dead End:** The model's poor performance and volatility serve as the final confirmation that the entire architectural path based on a complex `overspending_penalty_rate` was a mistake.
+
+### 3. Conclusion
+- **Successes:**
+    - This model had no successes. It failed to improve performance and only served to further confirm a failed strategy.
+- **Failures:**
+    - **Performance Regression:** The model significantly worsened the average error, undoing progress from previous iterations.
+    - **Confirmed a Failed Architecture:** This model serves as the final piece of evidence that the "kitchen sink" approach, layering multiple complex and unproven features, is fundamentally flawed and cannot outperform the simpler logic discovered in `v12`.
+    - **Failure to Pivot:** As the last in a long line of failed models (`v13`-`v22`), its existence underscores a major strategic failure in the project: the refusal to abandon a demonstrably broken line of inquiry and return to analyze and build upon the last major, interpretable breakthrough.
