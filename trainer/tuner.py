@@ -31,20 +31,20 @@ def main():
         sys.exit(1)
     # 3. Define the parameters to experiment with
     experiment_params = {
-        'per_diem_short': [90.0, 95.0, 100.0, 105.0, 110.0],
-        'per_diem_medium': [110.0, 115.0, 120.0, 125.0, 130.0],
-        'per_diem_long': [80.0, 85.0, 90.0, 95.0, 100.0],
-        'mileage_rate_short': [0.55, 0.58, 0.60, 0.62],
-        'mileage_rate_medium': [0.55, 0.58, 0.60, 0.62],
-        'mileage_rate_long': [0.45, 0.48, 0.50, 0.52],
-        'receipt_pct_short': [0.5, 0.6, 0.7],
-        'receipt_pct_medium': [0.65, 0.75, 0.85],
-        'receipt_pct_long': [0.4, 0.5, 0.6],
-        'receipt_min_threshold': [5.0, 8.0, 10.0, 12.0, 15.0],
-        'overspending_per_diem_multiplier': [0.4, 0.5, 0.6, 0.7],
-        'spending_limit_short': [70.0, 75.0, 80.0],
-        'spending_limit_medium': [110.0, 120.0, 130.0],
-        'spending_limit_long': [85.0, 90.0, 95.0],
+        'per_diem_short': {'min': 80.0, 'max': 120.0, 'initial_step': 5.0},
+        'per_diem_medium': {'min': 100.0, 'max': 140.0, 'initial_step': 5.0},
+        'per_diem_long': {'min': 70.0, 'max': 110.0, 'initial_step': 5.0},
+        'mileage_rate_short': {'min': 0.50, 'max': 0.70, 'initial_step': 0.02},
+        'mileage_rate_medium': {'min': 0.50, 'max': 0.70, 'initial_step': 0.02},
+        'mileage_rate_long': {'min': 0.40, 'max': 0.60, 'initial_step': 0.02},
+        'receipt_pct_short': {'min': 0.4, 'max': 0.8, 'initial_step': 0.1},
+        'receipt_pct_medium': {'min': 0.6, 'max': 0.9, 'initial_step': 0.1},
+        'receipt_pct_long': {'min': 0.3, 'max': 0.7, 'initial_step': 0.1},
+        'receipt_min_threshold': {'min': 0.0, 'max': 20.0, 'initial_step': 2.0},
+        'overspending_per_diem_multiplier': {'min': 0.3, 'max': 0.8, 'initial_step': 0.1},
+        'spending_limit_short': {'min': 60.0, 'max': 90.0, 'initial_step': 5.0},
+        'spending_limit_medium': {'min': 100.0, 'max': 140.0, 'initial_step': 10.0},
+        'spending_limit_long': {'min': 75.0, 'max': 105.0, 'initial_step': 5.0},
     }
     print(f"--- Running Multi-Pass One-at-a-Time (OAT) Tuning on Model: {model_name} ---", file=sys.stderr)
     # 4. Establish a baseline with the default configuration
