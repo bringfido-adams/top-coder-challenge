@@ -61,40 +61,59 @@ def main():
     num_passes = 20
     MAX_ITERATIONS_PER_PARAM = 1000
     param_names = list(experiment_params.keys())
+    def is_better(res1, res2):
+        """Returns True if res1 is better than res2, False otherwise."""
+        if not res1:
+            return False
+        if not res2:
+            return True
+        # Tuples are compared element by element.
+        # We want to maximize exact and close matches, and minimize error.
+        # By negating avg_error, we can just check for the greater tuple.
+        score1 = (res1['exact_matches'], res1['close_matches'], -res1['avg_error'])
+        score2 = (res2['exact_matches'], res2['close_matches'], -res2['avg_error'])
+        return score1 > score2
     for i in range(num_passes):
         print(f"\n--- Starting Tuning Pass {i + 1}/{num_passes} ---", file=sys.stderr)
         random.shuffle(param_names)
         print(f"Tuning Order: {', '.join(param_names)}", file=sys.stderr)
-        # Iterate through each parameter and tune it greedily
+        # Iterate through each parameter and tune it with a walking algorithm
         for param_name in param_names:
-            values_to_test = experiment_params[param_name]
-            print(f"--- Tuning Parameter: {param_name} (current value: {best_config.get(param_name)}) ---", file=sys.stderr)
-            
-            for value in values_to_test:
-                # Create a test config based on the current best, but with one parameter changed
-                config_to_test = copy.deepcopy(best_config)
-                config_to_test[param_name] = value
-                # No need to re-test the current configuration
-                if config_to_test == best_config:
-                    continue
-                results = run_evaluation(model_name, config_to_test, test_cases)
-                if results:
-                    is_better = False
-                    if results['exact_matches'] > best_result['exact_matches'] or \
-                       (results['exact_matches'] == best_result['exact_matches'] and \
-                        results['close_matches'] > best_result['close_matches']) or \
-                       (results['exact_matches'] == best_result['exact_matches'] and \
-                        results['close_matches'] == best_result['close_matches'] and \
-                        results['avg_error'] < best_result['avg_error']):
-                        is_better = True
-                    
-                    print(f"  Testing {param_name} = {value:<8} -> Exact: {results['exact_matches']:<4} | Avg Error: ${results['avg_error']:.2f}", file=sys.stderr, end='')
-                    if is_better:
-                        print("  >> New best config found!", file=sys.stderr)
-                        best_result = results
-                        best_config = config_to_test
-                    else:
-                        print("", file=sys.stderr)
+            param_info = experiment_params[param_name]
+            min_val, max_val = param_info['min'], param_info['max']
+            step = param_info['initial_step']
+            print(f"--- Tuning Parameter: {param_name} (start val: {best_config.get(param_name, 'N/A'):.4f}) ---", file=sys.stderr)
+            # Iteratively walk the parameter to find its optimal value
+            for iter_num in range(MAX_ITERATIONS_PER_PARAM):
+                current_value = best_config[param_name]
+                # Probe in both directions from the current best value
+                value_up = min(max_val, current_value + step)
+                value_down = max(min_val, current_value - step)
+                config_up = copy.deepcopy(best_config)
+                config_up[param_name] = value_up
+                
+                config_down = copy.deepcopy(best_config)
+                config_down[param_name] = value_down
+                # Avoid re-evaluating the same config if we are at a boundary
+                result_up = run_evaluation(model_name, config_up, test_cases) if config_up != best_config else None
+                result_down = run_evaluation(model_name, config_down, test_cases) if config_down != best_config else None
+                
+                # Determine the best result from the two probes (up or down)
+                best_probe_res, best_probe_cfg = (result_up, config_up) if is_better(result_up, result_down) else (result_down, config_down)
+                
+                # Check if the best probe is better than our overall best
+                if is_better(best_probe_res, best_result):
+                    new_value = best_probe_cfg[param_name]
+                    print(f"  ({iter_num+1:3d}) Improving {param_name}: {current_value:.4f} -> {new_value:.4f} (step: {step:.4f}) | New Best: E={best_probe_res['exact_matches']}, C={best_probe_res['close_matches']}, AE=${best_probe_res['avg_error']:.2f}", file=sys.stderr)
+                    best_result = best_probe_res
+                    best_config = best_probe_cfg
+                else:
+                    # If we didn't improve, reduce the step size and try again
+                    step /= 2.0
+                    # Stop if step size becomes negligible
+                    if step < 1e-6:
+                        print(f"  Final value for {param_name}: {best_config[param_name]:.4f}. Step size negligible.", file=sys.stderr)
+                        break
     # 6. Output the final results
     print("\n--- Multi-Pass OAT Tuning Complete ---", file=sys.stderr)
     print("Initial performance:", file=sys.stderr)
