@@ -21,7 +21,7 @@ def generate_report(model_name, config, results, high_error_cases, title, analys
     Exact Matches (<= $0.01): {results['exact_matches']} ({exact_pct:.2f}%)
     Close Matches (<= $1.00): {results['close_matches']} ({close_pct:.2f}%)
     Average Abs. Error:    ${results['avg_error']:.2f}
-    """
+    """)
     # Format high-error cases
     high_error_summary = "--- Top 5 High-Error Cases ---\n"
     if not high_error_cases:
@@ -47,7 +47,7 @@ def generate_report(model_name, config, results, high_error_cases, title, analys
     {results_summary.strip()}
     {high_error_summary.strip()}
     ```
-    """
+    """)
     return report
 def main():
     """Main function to evaluate a model and generate a report."""

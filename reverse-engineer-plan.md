@@ -111,3 +111,109 @@ This section will track the series of experiments to tune the model's parameters
     -   Introduce and tune bonus parameters (e.g., "Efficiency Sweet Spot", "Sweet Spot Combo").
     -   Investigate more complex interactions and edge cases identified in high-error cases.
     -   Each new feature will be a new set of parameters to tune. Results will be logged here to show a clear progression.
+
+
+    ## Automated Experiment Run: Thu Jul 31 04:16:26 PM CDT 2025
+    **Model:** `v3_configurable`
+    **Configuration:**
+    ```json
+    {
+  "duration_tier_medium": 4,
+  "duration_tier_long": 7,
+  "per_diem_short": 93.75999927520752,
+  "per_diem_medium": 140,
+  "per_diem_long": 90.01665711402893,
+  "mileage_rate_short": 0.58,
+  "mileage_rate_medium": 0.6218017578125,
+  "mileage_rate_long": 0.5001171875000004,
+  "receipt_pct_short": 0.43851013183593757,
+  "receipt_pct_medium": 0.6,
+  "receipt_pct_long": 0.32430114746093747,
+  "receipt_min_threshold": 8,
+  "spending_limit_short": 75,
+  "spending_limit_medium": 100,
+  "spending_limit_long": 105,
+  "overspending_per_diem_multiplier": 0.5,
+  "efficiency_bonus_amount": 100,
+  "efficiency_bonus_min_miles_per_day": 180,
+  "efficiency_bonus_max_miles_per_day": 220,
+  "sweet_spot_combo_bonus_amount": 200,
+  "sweet_spot_combo_days": 5,
+  "sweet_spot_combo_min_miles_per_day": 180,
+  "sweet_spot_combo_max_spending_per_day": 100
+}
+    ```
+    **Analysis:**
+    This report was generated automatically by run_experiments.sh. It evaluates the model's performance using the best configuration found during the hyperparameter tuning process. This optimal configuration has been saved to 'solution/best_config.json' and was used for this evaluation.
+    **Results:**
+    ```
+    --- Automated Experiment Run: Thu Jul 31 04:16:26 PM CDT 2025 Evaluation Results ---
+Total Cases:       1000
+Exact Matches (<= $0.01): 2 (0.20%)
+Close Matches (<= $1.00): 11 (1.10%)
+Average Abs. Error:    $626.83
+    --- Top 5 High-Error Cases ---
+Case #149: Input: (d:7, m:1006, r:$1181.33)
+  Expected: $2279.82, Got: $818.18, Error: $1461.64
+Case #513: Input: (d:8, m:1025, r:$1031.33)
+  Expected: $2214.64, Got: $872.69, Error: $1341.95
+Case #669: Input: (d:7, m:1033, r:$1013.03)
+  Expected: $2119.83, Got: $831.68, Error: $1288.15
+Case #327: Input: (d:7, m:1089, r:$1026.25)
+  Expected: $2132.85, Got: $859.69, Error: $1273.16
+Case #956: Input: (d:7, m:756, r:$1473.59)
+  Expected: $1961.96, Got: $693.15, Error: $1268.81
+    ```
+
+
+    ## Automated Experiment Run: Thu Jul 31 04:16:47 PM CDT 2025
+    **Model:** `v3_configurable`
+    **Configuration:**
+    ```json
+    {
+  "duration_tier_medium": 4,
+  "duration_tier_long": 7,
+  "per_diem_short": 99.14498686790466,
+  "per_diem_medium": 140,
+  "per_diem_long": 90.00440239906311,
+  "mileage_rate_short": 0.6009399414062501,
+  "mileage_rate_medium": 0.7,
+  "mileage_rate_long": 0.5001818847656251,
+  "receipt_pct_short": 0.4,
+  "receipt_pct_medium": 0.6,
+  "receipt_pct_long": 0.32433166503906263,
+  "receipt_min_threshold": 10,
+  "spending_limit_short": 75,
+  "spending_limit_medium": 100,
+  "spending_limit_long": 105,
+  "overspending_per_diem_multiplier": 0.7661514282226562,
+  "efficiency_bonus_amount": 100,
+  "efficiency_bonus_min_miles_per_day": 180,
+  "efficiency_bonus_max_miles_per_day": 220,
+  "sweet_spot_combo_bonus_amount": 200,
+  "sweet_spot_combo_days": 5,
+  "sweet_spot_combo_min_miles_per_day": 180,
+  "sweet_spot_combo_max_spending_per_day": 100
+}
+    ```
+    **Analysis:**
+    This report was generated automatically by run_experiments.sh. It evaluates the model's performance using the best configuration found during the hyperparameter tuning process. This optimal configuration has been saved to 'solution/best_config.json' and was used for this evaluation.
+    **Results:**
+    ```
+    --- Automated Experiment Run: Thu Jul 31 04:16:47 PM CDT 2025 Evaluation Results ---
+Total Cases:       1000
+Exact Matches (<= $0.01): 3 (0.30%)
+Close Matches (<= $1.00): 4 (0.40%)
+Average Abs. Error:    $507.63
+    --- Top 5 High-Error Cases ---
+Case #149: Input: (d:7, m:1006, r:$1181.33)
+  Expected: $2279.82, Got: $985.88, Error: $1293.94
+Case #513: Input: (d:8, m:1025, r:$1031.33)
+  Expected: $2214.64, Got: $1064.34, Error: $1150.30
+Case #669: Input: (d:7, m:1033, r:$1013.03)
+  Expected: $2119.83, Got: $999.39, Error: $1120.44
+Case #327: Input: (d:7, m:1089, r:$1026.25)
+  Expected: $2132.85, Got: $1027.40, Error: $1105.45
+Case #956: Input: (d:7, m:756, r:$1473.59)
+  Expected: $1961.96, Got: $860.84, Error: $1101.12
+    ```
