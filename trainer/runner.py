@@ -3,10 +3,8 @@ import sys
 import os
 import importlib
 from collections import namedtuple
-
 # Add the project root directory to the Python path to allow imports like trainer.models
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
 # A simple data structure for a test case, consistent with other eval scripts
 TestCase = namedtuple('TestCase', ['days', 'miles', 'receipts', 'expected'])
 
@@ -56,7 +54,6 @@ def run_evaluation(model_name, config, test_cases):
     """
     Runs the evaluation for a given model, configuration, and list of test cases.
     Returns a dictionary with performance metrics, not reports.
-
     :param str model_name: The name of the model to load.
     :param dict config: The configuration dictionary for the model's calculation function.
     :param list test_cases: A list of TestCase namedtuples.
@@ -65,24 +62,20 @@ def run_evaluation(model_name, config, test_cases):
     model_module = load_model_module(model_name)
     if not model_module:
         return None
-
     try:
         calculate_reimbursement_func = getattr(model_module, 'calculate_reimbursement')
     except AttributeError:
         print(f"Error: Model '{model_name}' is missing 'calculate_reimbursement' function.", file=sys.stderr)
         return None
-
     if not test_cases:
         return {
             'model_name': model_name,
             'total_cases': 0, 'exact_matches': 0, 'close_matches': 0, 'avg_error': 0.0
         }
-
     num_cases = len(test_cases)
     exact_matches = 0
     close_matches = 0
     total_absolute_error = 0.0
-
     for case in test_cases:
         try:
             actual = calculate_reimbursement_func(case.days, case.miles, case.receipts, config)
@@ -97,9 +90,7 @@ def run_evaluation(model_name, config, test_cases):
                 close_matches += 1
         except Exception as e:
             print(f"Error during calculation for model {model_name} with case {case}: {e}", file=sys.stderr)
-
     avg_error = total_absolute_error / num_cases if num_cases > 0 else 0
-
     return {
         'model_name': model_name,
         'total_cases': num_cases,
@@ -110,31 +101,31 @@ def run_evaluation(model_name, config, test_cases):
 
 if __name__ == "__main__":
     # This block demonstrates how this runner can be used by another script (like a model tuner).
-    print("--- Demonstrating trainer.runner usage ---")
+    print("--- Demonstrating trainer.runner usage ---", file=sys.stderr)
     
     model_to_test = 'v3_configurable'
     
-    print(f"\nLoading model: '{model_to_test}'")
+    print(f"\nLoading model: '{model_to_test}'", file=sys.stderr)
     example_model_module = load_model_module(model_to_test)
     
     if example_model_module:
         try:
             default_config = getattr(example_model_module, 'get_config')()
-            print("Successfully loaded default config.")
+            print("Successfully loaded default config.", file=sys.stderr)
             
             cases_path = os.path.join(os.path.dirname(__file__), '..', 'public_cases.json')
-            print(f"Loading test cases from: {cases_path}")
+            print(f"Loading test cases from: {cases_path}", file=sys.stderr)
             cases = load_cases(cases_path)
             
             if cases:
-                print(f"Loaded {len(cases)} test cases.")
+                print(f"Loaded {len(cases)} test cases.", file=sys.stderr)
                 results = run_evaluation(model_to_test, default_config, cases)
                 
                 if results:
-                    print("\n--- Example Evaluation Results (Structured Data) ---")
-                    print(json.dumps(results, indent=2))
+                    print("\n--- Example Evaluation Results (Structured Data) ---", file=sys.stderr)
+                    print(json.dumps(results, indent=2), file=sys.stderr)
                     
         except AttributeError:
-            print(f"\nError: Model '{model_to_test}' is missing the required 'get_config' function.")
+            print(f"\nError: Model '{model_to_test}' is missing the required 'get_config' function.", file=sys.stderr)
         except Exception as e:
-            print(f"\nAn unexpected error occurred during the example run: {e}")
+            print(f"\nAn unexpected error occurred during the example run: {e}", file=sys.stderr)
