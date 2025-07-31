@@ -28,3 +28,20 @@ The performance of `v3_configurable`, as documented in `experiment-log.md` and `
 - **Failures:**
     - **Poor Predictive Accuracy:** As a standalone solution, the model was a failure. Its parameters were not well-tuned initially, leading to extremely high error rates.
     - **Incomplete Logic:** The poor performance, even after tuning, highlighted that the underlying calculation logic was still missing key components or interactions that were present in the legacy system. It proved that simply making a flawed model configurable was not enough to solve the problem.
+
+## Model Analysis: `v5_tuned_logic`
+### 1. Attributes & Purpose
+`v5_tuned_logic` was the direct successor to `v3_configurable` and represented the first attempt to apply automated hyperparameter tuning to the new, flexible model architecture. Its purpose was not to introduce new logic, but to take the existing framework (tiered rates, overspending penalties, and basic bonuses) and find an "optimal" set of parameters using the `trainer/tuner.py` script. The default values in `trainer/models/v5_tuned_logic.py` reflect the best configuration discovered during this initial tuning phase.
+
+### 2. Performance Analysis
+The performance data from `model_performance_tracker.jsonl` and `experiment-log.md` shows that `v5_tuned_logic` failed to produce a significant improvement over its predecessor.
+- **Average Absolute Error:** The model's average error consistently remained high, typically in the **$610-$620** range. This is virtually indistinguishable from the performance of the untuned `v3_configurable` model.
+- **Match Rate:** It continued to achieve very low exact and close match rates, indicating it was not accurately predicting reimbursements.
+- **Tuning Impact:** The `tuning_sensitivity_report_v5_tuned_logic_results.md` shows very low correlation between most parameters and the final score. This, combined with the poor overall results, suggests that the model's performance was not sensitive to small changes in these specific parameters. The core problem was not the parameter values, but the underlying calculation logic itself.
+
+### 3. Conclusion
+- **Successes:**
+    - **Process Validation:** The primary success of this model was validating the end-to-end tuning and evaluation pipeline. It proved that the system could automatically run experiments, identify a "best" configuration, and save it back into a model file, which was a critical methodological step.
+- **Failures:**
+    - **Failure to Improve:** The model starkly demonstrated that hyperparameter tuning is not a silver bullet. Applying it to a fundamentally flawed logic structure yielded no meaningful improvement in accuracy.
+    - **Strategic Insight:** This failure was crucial, as it shifted the project's focus away from simple parameter optimization and toward a more critical analysis of the calculation logic. It proved that new features and a revised logical structure were needed, paving the way for subsequent models that began to significantly reduce the average error.
