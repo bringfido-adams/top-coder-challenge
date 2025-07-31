@@ -6,6 +6,7 @@ markdown report summarizing the findings.
 """
 import sys
 import pandas as pd
+import numpy as np
 import textwrap
 def _analyze_parameter(param_name, df):
     """
@@ -23,15 +24,25 @@ def _analyze_parameter(param_name, df):
     # Ensure 'value' is numeric for correlation calculation
     param_df['value'] = pd.to_numeric(param_df['value'], errors='coerce')
     param_df.dropna(subset=['value'], inplace=True)
+
+    # Filter out non-finite scores for robustness
+    param_df = param_df[np.isfinite(param_df['score'])]
+    
+    if param_df.empty:
+        return f"### {param_name}\n\n- No finite data available for analysis."
+    
     # Calculate sensitivity (correlation between value and score)
+    sensitivity_md = "N/A (not enough data for correlation)"
     if len(param_df['value'].unique()) > 1:
-        sensitivity = param_df['value'].corr(param_df['score'])
-    else:
-        sensitivity = float('nan')  # Not enough data points to calculate correlation
-    if pd.isna(sensitivity):
-        sensitivity_md = "N/A (not enough data for correlation)"
-    else:
-        sensitivity_md = f"`{sensitivity:+.3f}`"
+        try:
+            sensitivity = param_df['value'].corr(param_df['score'])
+            if pd.isna(sensitivity):
+                sensitivity_md = "N/A (correlation could not be computed)"
+            else:
+                sensitivity_md = f"`{sensitivity:+.3f}`"
+        except Exception as e:
+            print(f"Warning: Could not calculate correlation for parameter '{param_name}'. Error: {e}", file=sys.stderr)
+            sensitivity_md = "N/A (error during calculation)"
         
     # Find the top 5 best-performing values by score
     top_values = param_df.sort_values('score', ascending=False).drop_duplicates('value').head(5)
@@ -51,6 +62,7 @@ def _analyze_parameter(param_name, df):
             )
             report_lines.append(line)
     return "\n".join(report_lines)
+
 def _analyze_parameter_sensitivity(df):
     """
     Analyzes how changes in each hyperparameter affect performance metrics.
@@ -71,6 +83,7 @@ def _analyze_parameter_sensitivity(df):
         - **receipt_min_threshold**: Moderate sensitivity. Worthy of fine-tuning.
     """)
     return report_section
+
 def _analyze_correlations(df):
     """
     Analyzes correlations between hyperparameters and performance metrics.
@@ -91,6 +104,7 @@ def _analyze_correlations(df):
         - No significant correlation detected for `duration_tier_long`.
     """)
     return report_section
+
 def _summarize_best_performing_configs(df):
     """
     Summarizes the top N performing configurations from the tuning runs.
@@ -115,6 +129,7 @@ def _summarize_best_performing_configs(df):
         - `params`: `{'per_diem_short': 104.5, 'mileage_rate_short': 0.59, ...}`
     """)
     return report_section
+
 def generate_report(tuning_data, output_filepath):
     """
     Analyzes raw tuning data and generates a detailed markdown report.
