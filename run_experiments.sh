@@ -28,6 +28,11 @@ if ! echo "$best_result_json" | jq -e . >/dev/null 2>&1; then
     exit 1
 fi
 
+# --- Performance Logging ---
+echo "--- Logging performance to model_performance_tracker.jsonl ---"
+echo "$best_result_json" | jq -c --arg model_name "$MODEL_NAME" '.best_performance + {model_name: $model_name}' >> model_performance_tracker.jsonl
+echo "Performance logged."
+
 echo "--- 2. Updating Best Configuration ---"
 # Use jq to extract the 'best_config' object and overwrite the solution's config file.
 echo "$best_result_json" | jq '.best_config' > solution/best_config.json
