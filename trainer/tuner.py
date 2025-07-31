@@ -23,12 +23,14 @@ def main():
     except AttributeError:
         print(f"Error: Model '{model_name}' is missing 'get_config' function.", file=sys.stderr)
         sys.exit(1)
+
     # 2. Load test cases
     cases_path = os.path.join(os.path.dirname(__file__), '..', 'public_cases.json')
     test_cases = load_cases(cases_path)
     if not test_cases:
         print("Error: Could not load test cases.", file=sys.stderr)
         sys.exit(1)
+
     # 3. Define the parameters to experiment with
     experiment_params = {
         'per_diem_short': [90.0, 95.0, 100.0, 105.0, 110.0],
@@ -46,7 +48,9 @@ def main():
         'spending_limit_medium': [110.0, 120.0, 130.0],
         'spending_limit_long': [85.0, 90.0, 95.0],
     }
+
     print(f"--- Running Multi-Pass One-at-a-Time (OAT) Tuning on Model: {model_name} ---", file=sys.stderr)
+
     # 4. Establish a baseline with the default configuration
     print("Establishing baseline performance with default config...", file=sys.stderr)
     best_config = copy.deepcopy(base_config)
@@ -57,6 +61,7 @@ def main():
     
     initial_result = copy.deepcopy(best_result)
     print(f"Baseline - Exact: {best_result['exact_matches']}, Close: {best_result['close_matches']}, Avg Error: ${best_result['avg_error']:.2f}\n", file=sys.stderr)
+
     # 5. Iterate through multiple passes of tuning
     num_passes = 3
     param_names = list(experiment_params.keys())
@@ -73,10 +78,13 @@ def main():
                 # Create a test config based on the current best, but with one parameter changed
                 config_to_test = copy.deepcopy(best_config)
                 config_to_test[param_name] = value
+
                 # No need to re-test the current configuration
                 if config_to_test == best_config:
                     continue
+
                 results = run_evaluation(model_name, config_to_test, test_cases)
+
                 if results:
                     is_better = False
                     if results['exact_matches'] > best_result['exact_matches'] or \
@@ -94,6 +102,7 @@ def main():
                         best_config = config_to_test
                     else:
                         print("", file=sys.stderr)
+
     # 6. Output the final results
     print("\n--- Multi-Pass OAT Tuning Complete ---", file=sys.stderr)
     print("Initial performance:", file=sys.stderr)
@@ -105,6 +114,7 @@ def main():
         'best_performance': best_result,
         'best_config': best_config
     }
-    print(json.dumps(output, indent=2))
+    print(json.dumps(output, indent=2), end='')
+
 if __name__ == "__main__":
     main()
