@@ -197,3 +197,19 @@ The performance data for `v14_iter_7` confirms that this strategy was unsuccessf
 - **Failures:**
     - **Performance Regression:** The model failed to improve performance and, in fact, performed worse than the accidental breakthrough of `v12`.
     - **Ignoring Key Data:** Its development ignored the most critical data point available: the overspending "bonus" insight. This highlights a critical flaw in the project's analytical loop at this stage—failing to recognize, validate, and build upon major discoveries.
+
+## Model Analysis: `v15_iter_8`
+### 1. Attributes & Purpose
+`v15_iter_8` represents a significant and ultimately unsuccessful attempt at feature engineering. Instead of building on the `v12` breakthrough (the "overspending bonus"), this model appears to have replaced the successful `overspending_per_diem_multiplier` parameter entirely. It introduced a new, more complex overspending penalty system, likely controlled by new parameters such as `overspending_penalty_rate` and `overspending_receipt_pct_multiplier`. The purpose was to test a completely different hypothesis for handling high-spending trips, moving away from a simple multiplier and towards a more granular penalty calculation.
+
+### 2. Performance Analysis
+The performance of `v15_iter_8` was a catastrophic regression, as documented in `experiment-log.md` and `model_performance_tracker.jsonl`.
+- **Average Absolute Error:** The model's average absolute error ballooned to **~$611**. This is a massive step backward, worse than even the earliest tuned models and completely erasing the >$150 improvement from the `v12` breakthrough.
+- **Strategic Misdirection:** The model's configuration confirms the abandonment of the single most effective parameter found to date (`overspending_per_diem_multiplier`). By replacing it with a new, untested penalty logic, the model design ignored the most critical insight from the entire tuning process. The disastrous results confirm that this was a fundamental strategic error.
+
+### 3. Conclusion
+- **Successes:**
+    - **Clear Failure Signal:** The only success of this model was how clearly and decisively it failed. It provided an unambiguous data point that this particular approach to modeling overspending penalties was incorrect and should be abandoned.
+- **Failures:**
+    - **Severe Performance Regression:** The model was an objective failure, producing one of the worst average error rates in the project's history.
+    - **Ignoring Key Insights:** It represents a critical failure in the project's analytical loop. Instead of understanding and refining the successful "overspending bonus" from `v12`, the project pivoted to a new, flawed idea, demonstrating a failure to learn from previous results.
