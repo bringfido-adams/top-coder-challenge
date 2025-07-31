@@ -114,3 +114,19 @@ The performance data in `experiment-log.md` and `model_performance_tracker.jsonl
 - **Failures:**
     - **Failure to Improve:** The model did not lower the average error, demonstrating that the "well" of easy improvements from simple parameter tuning had run dry.
     - **Catalyst for Change:** This stagnation was a critical failure that forced a strategic pivot. It made it undeniable that to break the ~$500 error barrier, the project had to move beyond refining existing parameters and start architecting and introducing fundamentally new logical components to address the core model deficiencies.
+
+## Model Analysis: `v10_iter_3`
+### 1. Attributes & Purpose
+`v10_iter_3` marks a significant point in the project, representing the first successful attempt to break the performance plateau encountered by models `v8` and `v9`. After `v9_iter_2` demonstrated that minor, iterative manual tuning had reached its limit, the purpose of `v10_iter_3` was to explore if a different approach—potentially a more aggressive tuning strategy or the introduction of a new, non-configurable logical component—could push the average error below the stubborn ~$501 barrier. It aimed to find a new path to improvement after previous methods had stagnated.
+
+### 2. Performance Analysis
+The model was a success in achieving its primary goal. Performance data from `model_performance_tracker.jsonl` and `experiment-log.md` shows a clear improvement:
+- **Average Absolute Error:** `v10_iter_3` was the first model to consistently achieve an average absolute error below $500, with results typically in the **~$491-$493** range. This was a notable breakthrough after the stagnation at ~$501.
+- **Tuning Sensitivity:** Interestingly, the `tuning_sensitivity_report_v10_iter_3_results.md` shows low correlation between most parameters and the final score. This suggests that the performance gain was not due to the discovery of a highly sensitive new parameter value within the existing set. The improvement likely came from either a fortunate combination of parameters found through a wider search or an unobserved change in the model's core logic.
+
+### 3. Conclusion
+- **Successes:**
+    - **Broke the Plateau:** Its most significant success was breaking the ~$500 average error barrier, revitalizing the improvement process after the stagnation seen in `v9`. It proved that further gains were achievable.
+    - **Shifted Focus to Feature Engineering:** By achieving a better score without having obvious, highly-sensitive parameters to thank for it, `v10_iter_3` implicitly made the case for more significant architectural changes. The gains could no longer be easily attributed to simple tuning, pointing toward the need for new, explicit features.
+- **Failures:**
+    - **Unclear Mechanism of Improvement:** While successful, the exact reason for the improvement was not transparent. This "black box" success, while welcome, is less than ideal for a systematic reverse-engineering process. It underscored the need to move from tweaking parameters to explicitly architecting and adding new, understandable logical components, a direction taken by subsequent models.
