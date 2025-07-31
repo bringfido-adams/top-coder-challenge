@@ -15,3 +15,4 @@
 {"model_name":"v11_iter_4","total_cases":1000,"exact_matches":2,"close_matches":6,"avg_error":492.5085766364596}
 {"model_name":"v12_iter_5","total_cases":1000,"exact_matches":2,"close_matches":5,"avg_error":492.1073325250903}
 {"model_name":"v13_iter_6","total_cases":1000,"exact_matches":2,"close_matches":8,"avg_error":496.45705327762875}
+{"model_name":"v14_iter_7","total_cases":1000,"exact_matches":4,"close_matches":10,"avg_error":489.38539589056325}
