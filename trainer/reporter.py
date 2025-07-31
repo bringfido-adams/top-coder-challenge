@@ -9,7 +9,6 @@ import pandas as pd
 import numpy as np
 import textwrap
 import json
-
 def _analyze_parameter(param_name, df):
     """
     Analyzes a single parameter's impact on performance.
@@ -63,7 +62,6 @@ def _analyze_parameter(param_name, df):
             )
             report_lines.append(line)
     return "\n".join(report_lines)
-
 def _analyze_parameter_sensitivity(df):
     """
     Analyzes how changes in each hyperparameter affect performance scores
@@ -76,7 +74,6 @@ def _analyze_parameter_sensitivity(df):
     param_names = sorted(df['param_name'].unique())
     
     sensitivity_scores = {}
-
     for param_name in param_names:
         param_df = df[df['param_name'] == param_name].copy()
         
@@ -112,8 +109,6 @@ def _analyze_parameter_sensitivity(df):
         report_lines.append(f"- **{param_name}**: Sensitivity Score = `{sensitivity:.2f}`")
         
     return "\n".join(report_lines)
-
-
 def _analyze_correlations(df):
     """
     Analyzes correlations between hyperparameters and performance metrics.
@@ -127,22 +122,19 @@ def _analyze_correlations(df):
         params_wide_df = df.pivot_table(index='trial_key', columns='param_name', values='value', aggfunc='first')
         perf_df = df.drop_duplicates('trial_key').set_index('trial_key')[['score', 'exact_matches', 'close_matches', 'avg_error']]
         wide_df = params_wide_df.join(perf_df).reset_index(drop=True)
-
         for col in params_wide_df.columns:
             wide_df[col] = pd.to_numeric(wide_df[col], errors='coerce')
         
         wide_df.dropna(how='any', inplace=True)
-
         if len(wide_df) < 2:
-            return "### Hyperparameter Correlation Analysis\n\n*Not enough data to compute correlations.*"
-
+            return "### Correlation Matrix\n\n*Not enough data to compute correlations.*"
         corr_matrix = wide_df.corr()
         perf_metrics = ['score', 'exact_matches', 'close_matches', 'avg_error']
         param_names = list(params_wide_df.columns)
         corr_subset = corr_matrix.loc[param_names, perf_metrics]
         
         report_lines = [
-            "### Hyperparameter Correlation Analysis",
+            "### Correlation Matrix",
             "This table shows the Pearson correlation coefficient between each hyperparameter and the key performance metrics."
         ]
         header = "| Hyperparameter | " + " | ".join(f"`{m}`" for m in perf_metrics) + " |"
@@ -154,14 +146,11 @@ def _analyze_correlations(df):
             report_lines.append(row_str)
             
         return "\n".join(report_lines)
-
     except Exception as e:
-        return f"### Hyperparameter Correlation Analysis\n\n*Could not generate correlation matrix. Error: {e}*"
+        return f"### Correlation Matrix\n\n*Could not generate correlation matrix. Error: {e}*"
     finally:
         if 'trial_key' in df.columns:
             df.drop(columns=['trial_key'], inplace=True, errors='ignore')
-
-
 def _summarize_best_performing_configs(df):
     """
     Summarizes the top 5 performing configurations from the tuning runs.
@@ -176,9 +165,9 @@ def _summarize_best_performing_configs(df):
         top_trials = df.sort_values('score', ascending=False).drop_duplicates('trial_key').head(5)
         
         if top_trials.empty:
-            return "### Top 5 Performing Configurations\n\n*Not enough data to summarize.*"
+            return "### Best Configurations Summary\n\n*Not enough data to summarize.*"
             
-        report_lines = ["### Top 5 Performing Configurations"]
+        report_lines = ["### Best Configurations Summary"]
         
         for i, (_, trial_row) in enumerate(top_trials.iterrows()):
             report_lines.append(f"\n**Configuration {i + 1} (Score: {trial_row['score']:.0f})**")
@@ -198,12 +187,10 @@ def _summarize_best_performing_configs(df):
             
         return "\n".join(report_lines)
     except Exception as e:
-        return f"### Top 5 Performing Configurations\n\n*Could not generate summary. Error: {e}*"
+        return f"### Best Configurations Summary\n\n*Could not generate summary. Error: {e}*"
     finally:
         if 'trial_key' in df.columns:
             df.drop(columns=['trial_key'], inplace=True, errors='ignore')
-
-
 def generate_report(tuning_data, output_filepath):
     """
     Analyzes raw tuning data and generates a detailed markdown report.
@@ -225,7 +212,6 @@ def generate_report(tuning_data, output_filepath):
         except IOError as e:
             print(f"Error writing empty report to {output_filepath}: {e}", file=sys.stderr)
         return
-
     df = pd.DataFrame(tuning_data)
     
     if df.empty:
@@ -239,7 +225,6 @@ def generate_report(tuning_data, output_filepath):
         return
         
     df['score'] = (df['exact_matches'] * 1000) + (df['close_matches'] * 10) - df['avg_error']
-
     report_intro = textwrap.dedent("""
     # Hyperparameter Tuning Analysis Report
     
@@ -247,14 +232,12 @@ def generate_report(tuning_data, output_filepath):
     It provides a detailed analysis of each parameter's sensitivity and
     identifies the best performing values found during the trials.
     """).strip()
-
     high_level_sections = [
         "## High-Level Analysis",
         _summarize_best_performing_configs(df),
         _analyze_parameter_sensitivity(df),
         _analyze_correlations(df)
     ]
-
     detailed_sections = [
         "## Detailed Parameter-by-Parameter Analysis",
         "This section breaks down the performance for each hyperparameter individually, showing its correlation with the performance score and listing the top values discovered."
@@ -278,3 +261,4 @@ def generate_report(tuning_data, output_filepath):
 if __name__ == '__main__':
     print("This script is intended to be used as a module from other scripts (e.g., tuner.py).", file=sys.stderr)
     print("To test, you would call generate_report() with sample data.", file=sys.stderr)
+
