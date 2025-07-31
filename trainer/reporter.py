@@ -7,7 +7,6 @@ markdown report summarizing the findings.
 import sys
 import pandas as pd
 import textwrap
-
 def _analyze_parameter(param_name, df):
     """
     Analyzes a single parameter's impact on performance.
@@ -21,17 +20,14 @@ def _analyze_parameter(param_name, df):
     param_df = df[df['param_name'] == param_name].copy()
     if param_df.empty:
         return f"### {param_name}\n\n- No data available for this parameter."
-
     # Ensure 'value' is numeric for correlation calculation
     param_df['value'] = pd.to_numeric(param_df['value'], errors='coerce')
     param_df.dropna(subset=['value'], inplace=True)
-
     # Calculate sensitivity (correlation between value and score)
     if len(param_df['value'].unique()) > 1:
         sensitivity = param_df['value'].corr(param_df['score'])
     else:
         sensitivity = float('nan')  # Not enough data points to calculate correlation
-
     if pd.isna(sensitivity):
         sensitivity_md = "N/A (not enough data for correlation)"
     else:
@@ -55,7 +51,6 @@ def _analyze_parameter(param_name, df):
             )
             report_lines.append(line)
     return "\n".join(report_lines)
-
 def _analyze_parameter_sensitivity(df):
     """
     Analyzes how changes in each hyperparameter affect performance metrics.
@@ -76,7 +71,6 @@ def _analyze_parameter_sensitivity(df):
         - **receipt_min_threshold**: Moderate sensitivity. Worthy of fine-tuning.
     """)
     return report_section
-
 def _analyze_correlations(df):
     """
     Analyzes correlations between hyperparameters and performance metrics.
@@ -97,7 +91,6 @@ def _analyze_correlations(df):
         - No significant correlation detected for `duration_tier_long`.
     """)
     return report_section
-
 def _summarize_best_performing_configs(df):
     """
     Summarizes the top N performing configurations from the tuning runs.
@@ -122,7 +115,6 @@ def _summarize_best_performing_configs(df):
         - `params`: `{'per_diem_short': 104.5, 'mileage_rate_short': 0.59, ...}`
     """)
     return report_section
-
 def generate_report(tuning_data, output_filepath):
     """
     Analyzes raw tuning data and generates a detailed markdown report.
@@ -140,11 +132,10 @@ def generate_report(tuning_data, output_filepath):
         try:
             with open(output_filepath, 'w') as f:
                 f.write(report_content)
-            print(f"Generated an empty report at: {output_filepath}")
+            print(f"Generated an empty report at: {output_filepath}", file=sys.stderr)
         except IOError as e:
             print(f"Error writing empty report to {output_filepath}: {e}", file=sys.stderr)
         return
-
     # --- Initial Data Processing ---
     df = pd.DataFrame(tuning_data)
     
@@ -153,16 +144,14 @@ def generate_report(tuning_data, output_filepath):
         try:
             with open(output_filepath, 'w') as f:
                 f.write(report_content)
-            print(f"Generated an empty report at: {output_filepath}")
+            print(f"Generated an empty report at: {output_filepath}", file=sys.stderr)
         except IOError as e:
             print(f"Error writing empty report to {output_filepath}: {e}", file=sys.stderr)
         return
-
     # Add a 'score' column to provide a single performance metric.
     df['score'] = (df['exact_matches'] * 1000) + \
                   (df['close_matches'] * 10) - \
                   df['avg_error']
-
     # --- Report Generation ---
     report_intro = textwrap.dedent("""
     # Hyperparameter Tuning Analysis Report
@@ -188,7 +177,7 @@ def generate_report(tuning_data, output_filepath):
     try:
         with open(output_filepath, 'w') as f:
             f.write(report_content.strip())
-        print(f"Successfully generated tuning report at: {output_filepath}")
+        print(f"Successfully generated tuning report at: {output_filepath}", file=sys.stderr)
     except IOError as e:
         print(f"Error writing report to {output_filepath}: {e}", file=sys.stderr)
         
@@ -196,3 +185,4 @@ if __name__ == '__main__':
     # This block allows for standalone testing of the reporter.
     print("This script is intended to be used as a module from other scripts (e.g., tuner.py).")
     print("To test, you would call generate_report() with sample data.")
+
