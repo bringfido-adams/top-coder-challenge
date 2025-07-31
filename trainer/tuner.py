@@ -8,7 +8,6 @@ import random
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from trainer.runner import load_cases, load_model_module, run_evaluation
 from trainer.reporter import generate_report
-
 def main():
     """Main function to run multi-pass one-at-a-time hyperparameter tuning."""
     parser = argparse.ArgumentParser(description="Run multi-pass one-at-a-time hyperparameter tuning for a given model.")
@@ -148,13 +147,10 @@ def main():
     # 7. Generate sensitivity report from all trial data
     print("\n--- Generating Sensitivity Report ---", file=sys.stderr)
     generate_report(all_trials_data, 'tuning_sensitivity_report.md')
-    print("Tuning sensitivity report created at 'tuning_sensitivity_report.md'", file=sys.stderr)
-
     output = {
         'best_performance': best_result,
         'best_config': best_config
     }
     print(json.dumps(output, indent=2), end='')
-
 if __name__ == "__main__":
     main()
