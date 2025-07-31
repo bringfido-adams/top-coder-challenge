@@ -72,5 +72,3 @@ python3 trainer/evaluate.py \
 
 echo ""
 echo "--- ✅ Experiment and Evaluation Complete ---"
-echo "--- Best config saved to solution/best_config.json ---"
-echo "--- Report for the best config has been appended to reverse-engineer-plan.md ---"

@@ -7,3 +7,5 @@
 {"model_name":"v6_refined_logic","total_cases":1000,"exact_matches":2,"close_matches":8,"avg_error":620.8114839564583}
 {"model_name":"v7_final_model","total_cases":1000,"exact_matches":3,"close_matches":8,"avg_error":500.83273914353936}
 {"model_name":"v7_final_model","total_cases":1000,"exact_matches":3,"close_matches":8,"avg_error":500.8328940566799}
+{"model_name":"v7_final_model","total_cases":1000,"exact_matches":3,"close_matches":8,"avg_error":500.83327873270093}
+{"model_name":"v7_final_model","total_cases":1000,"exact_matches":2,"close_matches":8,"avg_error":501.18531778245887}
