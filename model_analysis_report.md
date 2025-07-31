@@ -147,3 +147,21 @@ The performance data from `experiment-log.md` and `model_performance_tracker.jso
 - **Failures:**
     - **Insignificant Improvement:** The failure to significantly reduce error confirmed that the model logic was fundamentally incomplete. It could not solve the core problem for high-error cases.
     - **End of the Road:** This model marked the effective end of the line for the "iterative manual tuning" phase of the project. It proved that to break the next performance barrier, a shift in strategy towards adding new logical components was necessary.
+
+## Model Analysis: `v12_iter_5`
+### 1. Attributes & Purpose
+`v12_iter_5` was initially intended to be another small, incremental step in the manual refinement process, building on `v11_iter_4`. The goal was to make minor adjustments to parameters identified in the previous tuning report. However, this model became a major turning point not by design, but by a fortuitous discovery during one of its automated tuning runs.
+
+### 2. Performance Analysis
+While most tuning runs for `v12_iter_5` showed only marginal gains (reducing the average absolute error from ~$490 to a new floor of **~$485**), one run, documented in `experiment-log.md`, produced a dramatic and unexpected breakthrough.
+- **Average Absolute Error:** That specific run slashed the average absolute error to an unprecedented **~$337**. This was the single largest performance improvement in the project's history, shattering the performance plateau that had held since `v10`.
+- **The Breakthrough Insight:** The configuration from the successful run revealed a critical discovery. The `overspending_per_diem_multiplier` parameter, which had always been assumed to be a penalty (a value less than 1), was tuned to **`1.1045`**—a value greater than 1. This transformed the penalty into a *bonus*. The model had been fundamentally wrong, severely penalizing trips for "overspending" when it should have been rewarding them.
+- **Error Landscape Shift:** This change completely reconfigured the model's behavior. The long-standing high-error cases (e.g., #149, #513) were no longer the primary offenders. A new set of high-error cases emerged, indicating that while one major flaw was fixed, the logic was now failing on a different subset of trips.
+
+### 3. Conclusion
+- **Successes:**
+    - **Accidental Breakthrough:** The model's greatest success was the accidental discovery that the "overspending penalty" was, in fact, sometimes a reward. This insight was not the result of manual analysis but a lucky find by the random search tuner. It was responsible for a massive >$150 drop in average error.
+    - **New Performance Paradigm:** It established a new, sub-$350 error baseline, proving that fundamental architectural misunderstandings were still hiding in the model and that significant gains were still possible.
+- **Failures:**
+    - **Analytical Blind Spot:** The fact that this breakthrough was an accident highlights a failure in the project's analytical process up to this point. The core assumption that this parameter was a penalty had gone unchallenged for too long.
+    - **Incomplete Logic (Still):** Fixing one major issue immediately revealed others. The new set of high-error cases proves that the model's logic is still far from a complete or accurate representation of the legacy system. It traded one set of problems for another, albeit with a much better overall average performance.
