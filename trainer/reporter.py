@@ -7,7 +7,6 @@ markdown report summarizing the findings.
 import sys
 import pandas as pd
 import textwrap
-
 def _analyze_parameter_sensitivity(df):
     """
     Analyzes how changes in each hyperparameter affect performance metrics.
@@ -28,7 +27,6 @@ def _analyze_parameter_sensitivity(df):
         - **receipt_min_threshold**: Moderate sensitivity. Worthy of fine-tuning.
     """)
     return report_section
-
 def _analyze_correlations(df):
     """
     Analyzes correlations between hyperparameters and performance metrics.
@@ -49,7 +47,6 @@ def _analyze_correlations(df):
         - No significant correlation detected for `duration_tier_long`.
     """)
     return report_section
-
 def _summarize_best_performing_configs(df):
     """
     Summarizes the top N performing configurations from the tuning runs.
@@ -74,24 +71,33 @@ def _summarize_best_performing_configs(df):
         - `params`: `{'per_diem_short': 104.5, 'mileage_rate_short': 0.59, ...}`
     """)
     return report_section
-
 def generate_report(tuning_data, output_filepath):
     """
     Analyzes raw tuning data and generates a detailed markdown report.
     This function serves as the main entry point for the reporting module.
     
     :param list tuning_data: A list of dictionaries, where each dictionary
-                             represents one experiment run, including its
-                             configuration and performance results.
+                             represents one experiment run from the tuner.
     :param str output_filepath: The path to save the generated markdown report.
     """
     if not tuning_data:
         print("Warning: No tuning data provided to generate report.", file=sys.stderr)
         return
 
-    # For this stub, we create a placeholder DataFrame. A real implementation will
-    # need to properly flatten the nested dictionaries from the tuning data.
+    # --- Initial Data Processing ---
+    # Convert the list of trial data into a pandas DataFrame for analysis.
     df = pd.DataFrame(tuning_data)
+
+    # Add a 'score' column to provide a single performance metric.
+    # The score is a weighted combination designed to prioritize:
+    # 1. Maximizing exact matches (highest weight).
+    # 2. Maximizing close matches (secondary weight).
+    # 3. Minimizing average error (lowest weight, as a penalty).
+    # This aligns with the optimization strategy in the tuner.
+    if not df.empty:
+        df['score'] = (df['exact_matches'] * 1000) + \
+                      (df['close_matches'] * 10) - \
+                      df['avg_error']
 
     report_content = textwrap.dedent(f"""
     # Hyperparameter Tuning Analysis Report
@@ -116,7 +122,6 @@ def generate_report(tuning_data, output_filepath):
     {_summarize_best_performing_configs(df)}
     
     """)
-
     try:
         with open(output_filepath, 'w') as f:
             f.write(report_content.strip())
@@ -128,3 +133,4 @@ if __name__ == '__main__':
     # This block allows for standalone testing of the reporter.
     print("This script is intended to be used as a module from other scripts (e.g., tuner.py).")
     print("To test, you would call generate_report() with sample data.")
+
