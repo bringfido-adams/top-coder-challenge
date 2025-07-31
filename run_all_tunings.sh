@@ -3,7 +3,22 @@
 # It calls run_experiments.sh for each specified model and saves a version-specific report.
 set -e # Exit immediately if a command exits with a non-zero status.
 # --- Model Configurations ---
-MODELS=("v15_iter_8" "v16_iter_9" "v17_iter_10")
+MODELS=(
+    "v3_configurable"
+    "v5_tuned_logic"
+    "v6_refined_logic"
+    "v7_final_model"
+    "v8_iter_1"
+    "v9_iter_2"
+    "v10_iter_3"
+    "v11_iter_4"
+    "v12_iter_5"
+    "v13_iter_6"
+    "v14_iter_7"
+    "v15_iter_8"
+    "v16_iter_9"
+    "v17_iter_10"
+)
 # --- Script Logic ---
 echo "--- Starting Batch Tuning and Evaluation Process ---"
 for model_name in "${MODELS[@]}"; do
