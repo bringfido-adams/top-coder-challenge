@@ -79,3 +79,22 @@ The performance data in `experiment-log.md` shows that `v7_final_model` successf
     - **Confirmed Refinement Strategy:** It provided the final confirmation that the best path forward was a hybrid approach: use automated tuning to find sensitive parameters, then use analysis to make targeted, manual refinements and lock in those gains.
 - **Failures:**
     - **Incomplete Logic:** The model's primary failure was that it was still just a better-tuned version of a fundamentally incomplete logic structure. An average error of ~$500 was still far from a viable solution. It made it clear that the project had to move beyond parameter tuning and start incorporating new, more complex logical components to handle the remaining high-error cases.
+
+## Model Analysis: `v8_iter_1`
+### 1. Attributes & Purpose
+`v8_iter_1` continued the strategy of iterative refinement established by its predecessors. Building directly on the improved baseline of `v7_final_model`, its purpose was to test if further incremental gains could be achieved by making small, targeted adjustments to the next set of sensitive parameters. Based on analysis of the `v7` tuning reports, `v8` specifically focused on manually adjusting `spending_limit_short` (lowering it from 75 to 60) and slightly increasing the `overspending_per_diem_multiplier`. This model represents a commitment to the hypothesis that a series of small, data-informed manual changes could outperform broad, automated tuning.
+
+### 2. Performance Analysis
+The performance data from `experiment-log.md` and `model_performance_tracker.jsonl` shows that this approach yielded another small but significant improvement.
+
+- **Average Absolute Error:** The model successfully lowered the average error floor again, moving from the ~$540 range of `v7` to a consistent **~$501**. This was a meaningful, albeit small, step forward.
+- **Error Reduction:** While the same high-error cases remained (e.g., #149, #513), their error magnitudes were consistently reduced. For example, the error for Case #149 dropped from ~$1340 in `v7` to ~$1280 in `v8`. This demonstrates that while the fundamental logic was still incomplete, the parameter refinements were continuing to move the model in the correct direction.
+- **Diminishing Returns:** The marginal nature of the improvement also signaled that the project was approaching the limits of what could be achieved by tuning the existing set of parameters. The error was still high, and further significant drops would require introducing new features or logic.
+
+### 3. Conclusion
+- **Successes:**
+    - **Continued Improvement:** `v8_iter_1` successfully validated that the iterative refinement process could continue to yield incremental gains, breaking the ~$540 error barrier and establishing a new, slightly better performance floor.
+    - **Strategic Confirmation:** It reinforced the value of the analytical loop: use tuning to identify sensitive parameters, then make targeted manual adjustments to lock in improvements.
+- **Failures:**
+    - **Incomplete Logic:** The model was still just a better-tuned version of an incomplete system. An average error of ~$501 was a clear indicator that the existing logic and parameters, no matter how well-tuned, were insufficient to solve the core problem.
+    - **Pivot Point:** The small gain was a crucial data point that signaled a necessary shift in strategy. It became evident that to break the $500 error barrier, the project had to move beyond refining existing parameters and start introducing fundamentally new logical components to the model.
