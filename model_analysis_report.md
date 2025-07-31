@@ -278,3 +278,21 @@ The model achieved a partial recovery but ultimately confirmed the flawed nature
 - **Failures:**
     - **Did Not Set a New Record:** The model failed to improve on the project's best performance, indicating that this architectural path had reached its limit.
     - **Confirmed a Broken Feature:** By continuing to produce negative reimbursements, it provided yet another clear data point that the `overspending_penalty_rate` logic is invalid and the project's focus on it was a strategic error. It reinforced the conclusion that the path forward requires abandoning this entire line of feature engineering and returning to the simpler, more effective principles discovered in `v12`.
+
+## Model Analysis: `v20_iter_13`
+### 1. Attributes & Purpose
+`v20_iter_13` represents a continued, and ultimately failed, attempt to validate the complex overspending penalty system first introduced in `v15`. After the volatile results of the "kitchen sink" models (`v16`, `v17`, `v19`) and the catastrophic failure of the isolated penalty feature (`v18`), this model appears to be a reset. It uses a simplified, hardcoded configuration of the `overspending_penalty_rate` logic, likely to see if the feature could work without the noise of other complex interactions. Its purpose was to give the flawed penalty system one more chance to work in a controlled environment.
+
+### 2. Performance Analysis
+The model's performance was a significant step backward, confirming the core logic was unsalvageable.
+- **Average Absolute Error:** The model produced a poor average absolute error of **~$507**. This is a major regression from the ~$384 achieved by `v19` and is not a meaningful improvement over the earliest, most basic models.
+- **Fundamental Flaw Confirmed:** The most critical finding from the `experiment-log.md` is that the model continued to produce large **negative reimbursement values** (e.g., Case #638 was calculated at `-$496.38`). This result is not just an error; it's an indicator of a fundamentally broken algorithm. It proves that the `overspending_penalty_rate` logic is mathematically unsound, as it can generate penalties that exceed the entire calculated reimbursement.
+- **Strategic Dead End:** The model's failure, particularly the negative outputs, provides the final, definitive proof that this line of feature engineering was a mistake.
+
+### 3. Conclusion
+- **Successes:**
+    - This model had no successes. It failed to improve performance and only re-confirmed a known, critical flaw.
+- **Failures:**
+    - **Significant Performance Regression:** The model performed worse than its immediate predecessor, erasing the partial recovery made by `v19`.
+    - **Reconfirmed a Broken Feature:** It provided yet another clear data point that the `overspending_penalty_rate` logic is invalid and must be abandoned entirely.
+    - **Failure to Pivot:** The existence of this model highlights a strategic failure in the project—continuing to experiment with a demonstrably broken feature instead of returning to analyze the last major breakthrough (the `v12` "overspending bonus").
