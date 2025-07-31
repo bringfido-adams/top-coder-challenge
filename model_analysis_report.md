@@ -296,3 +296,20 @@ The model's performance was a significant step backward, confirming the core log
     - **Significant Performance Regression:** The model performed worse than its immediate predecessor, erasing the partial recovery made by `v19`.
     - **Reconfirmed a Broken Feature:** It provided yet another clear data point that the `overspending_penalty_rate` logic is invalid and must be abandoned entirely.
     - **Failure to Pivot:** The existence of this model highlights a strategic failure in the project—continuing to experiment with a demonstrably broken feature instead of returning to analyze the last major breakthrough (the `v12` "overspending bonus").
+
+## Model Analysis: `v21_iter_14`
+### 1. Attributes & Purpose
+`v21_iter_14` represents yet another iteration on the failed "kitchen sink" architecture, combining a multitude of complex features like `overspending_penalty_rate` and `efficiency_spending_interaction_factor`. After numerous models demonstrated the core flaws of this approach, the purpose of `v21_iter_14` appears to be a final, desperate attempt to find a magical combination of parameters within this demonstrably broken framework, rather than returning to a more promising logical foundation.
+
+### 2. Performance Analysis
+The model's performance was a catastrophic failure, as documented in `experiment-log.md` and `model_performance_tracker.jsonl`.
+- **Average Absolute Error:** The model's average absolute error regressed significantly to **~$593**. This is a major step backward, erasing the partial recoveries seen in prior models and performing worse than many much earlier versions.
+- **Fundamental Logic Flaw:** The most damning evidence of its failure is that it continued to produce large **negative reimbursement values** (e.g., Case #247 calculated at `-$921.78`). This is not a tuning issue; it's an undeniable sign of a mathematically unsound algorithm at its core. The `overspending_penalty_rate` feature, which this model is built around, is fundamentally broken.
+
+### 3. Conclusion
+- **Successes:**
+    - This model had no successes. It failed in every meaningful way.
+- **Failures:**
+    - **Catastrophic Performance:** The model produced an unacceptably high error rate, reversing previous progress.
+    - **Confirmed a Broken Architecture:** It provided the final, definitive proof that the entire line of feature engineering based on an `overspending_penalty_rate` is a strategic dead end.
+    - **Failure to Adapt:** The creation of this model highlights a persistent strategic failure to learn from data. It represents a costly and pointless continuation of a failed experimental path, diverting resources from analyzing and building upon the last major breakthrough (the `v12` "overspending bonus").
