@@ -7,6 +7,50 @@ markdown report summarizing the findings.
 import sys
 import pandas as pd
 import textwrap
+
+def _analyze_parameter(param_name, df):
+    """
+    Analyzes a single parameter's impact on performance.
+
+    For a given parameter, this function calculates its correlation with the
+    performance score and identifies the top-performing values from the trials.
+
+    :param str param_name: The name of the hyperparameter to analyze.
+    :param pd.DataFrame df: The full DataFrame of all trial runs.
+    :return: A markdown string with the analysis for the parameter.
+    :rtype: str
+    """
+    param_df = df[df['param_name'] == param_name].copy()
+    if param_df.empty:
+        return f"- **{param_name}**: No data available for this parameter."
+
+    # Calculate sensitivity (correlation between value and score)
+    sensitivity = param_df['value'].corr(param_df['score'])
+    if pd.isna(sensitivity):
+        sensitivity_md = "N/A (not enough data)"
+    else:
+        sensitivity_md = f"`{sensitivity:+.3f}`"
+
+    # Find the top 5 best-performing values by score
+    top_values = param_df.sort_values('score', ascending=False).drop_duplicates('value').head(5)
+
+    # Format the output as a markdown string
+    report_lines = [
+        f"- **{param_name}**:",
+        f"  - **Sensitivity (Correlation with Score)**: {sensitivity_md}"
+    ]
+    
+    if not top_values.empty:
+        report_lines.append("  - **Top 5 Performing Values**:")
+        for _, row in top_values.iterrows():
+            line = (
+                f"    - `value: {row['value']:.4f}` (Score: {row['score']:.0f}, "
+                f"E: {row['exact_matches']}, C: {row['close_matches']}, AE: {row['avg_error']:.2f})"
+            )
+            report_lines.append(line)
+
+    return "\n".join(report_lines)
+
 def _analyze_parameter_sensitivity(df):
     """
     Analyzes how changes in each hyperparameter affect performance metrics.
@@ -83,11 +127,9 @@ def generate_report(tuning_data, output_filepath):
     if not tuning_data:
         print("Warning: No tuning data provided to generate report.", file=sys.stderr)
         return
-
     # --- Initial Data Processing ---
     # Convert the list of trial data into a pandas DataFrame for analysis.
     df = pd.DataFrame(tuning_data)
-
     # Add a 'score' column to provide a single performance metric.
     # The score is a weighted combination designed to prioritize:
     # 1. Maximizing exact matches (highest weight).
@@ -98,7 +140,6 @@ def generate_report(tuning_data, output_filepath):
         df['score'] = (df['exact_matches'] * 1000) + \
                       (df['close_matches'] * 10) - \
                       df['avg_error']
-
     report_content = textwrap.dedent(f"""
     # Hyperparameter Tuning Analysis Report
     
