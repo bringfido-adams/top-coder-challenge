@@ -7,6 +7,8 @@ import random
 # Add project root to path to allow imports like trainer.runner
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from trainer.runner import load_cases, load_model_module, run_evaluation
+from trainer.reporter import generate_report
+
 def main():
     """Main function to run multi-pass one-at-a-time hyperparameter tuning."""
     parser = argparse.ArgumentParser(description="Run multi-pass one-at-a-time hyperparameter tuning for a given model.")
@@ -60,7 +62,6 @@ def main():
     
     # This list will hold data from every trial run for later analysis.
     all_trials_data = []
-
     # 5. Iterate through multiple passes of tuning
     num_passes = 20
     MAX_ITERATIONS_PER_PARAM = 1000
@@ -121,7 +122,6 @@ def main():
                         'close_matches': result_down['close_matches'],
                         'avg_error': result_down['avg_error'],
                     })
-
                 # Determine the best result from the two probes (up or down)
                 best_probe_res, best_probe_cfg = (result_up, config_up) if is_better(result_up, result_down) else (result_down, config_down)
                 
@@ -145,10 +145,16 @@ def main():
     print(f"Best performing configuration found after {num_passes} passes:", file=sys.stderr)
     print(f"  Exact: {best_result['exact_matches']}, Close: {best_result['close_matches']}, Avg Error: ${best_result['avg_error']:.2f}", file=sys.stderr)
     
+    # 7. Generate sensitivity report from all trial data
+    print("\n--- Generating Sensitivity Report ---", file=sys.stderr)
+    generate_report(all_trials_data, 'tuning_sensitivity_report.md')
+    print("Tuning sensitivity report created at 'tuning_sensitivity_report.md'", file=sys.stderr)
+
     output = {
         'best_performance': best_result,
         'best_config': best_config
     }
     print(json.dumps(output, indent=2), end='')
+
 if __name__ == "__main__":
     main()
