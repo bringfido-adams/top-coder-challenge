@@ -2,3 +2,4 @@
 {"model_name":"v3_configurable","total_cases":1000,"exact_matches":2,"close_matches":10,"avg_error":519.8945884687358}
 {"model_name":"v3_configurable","total_cases":1000,"exact_matches":2,"close_matches":11,"avg_error":626.8293130548311}
 {"model_name":"v3_configurable","total_cases":1000,"exact_matches":3,"close_matches":4,"avg_error":507.6291291593653}
+{"model_name":"v3_configurable","total_cases":1000,"exact_matches":2,"close_matches":8,"avg_error":621.793610665745}
