@@ -3,14 +3,14 @@ import os
 import sys
 import copy
 import argparse
-
+import random
 # Add project root to path to allow imports like trainer.runner
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from trainer.runner import load_cases, load_model_module, run_evaluation
 
 def main():
-    """Main function to run one-at-a-time hyperparameter tuning."""
-    parser = argparse.ArgumentParser(description="Run one-at-a-time hyperparameter tuning for a given model.")
+    """Main function to run multi-pass one-at-a-time hyperparameter tuning."""
+    parser = argparse.ArgumentParser(description="Run multi-pass one-at-a-time hyperparameter tuning for a given model.")
     parser.add_argument('model_name', type=str, help="The name of the model to test (e.g., 'v3_configurable').")
     args = parser.parse_args()
     model_name = args.model_name
@@ -34,7 +34,6 @@ def main():
         sys.exit(1)
 
     # 3. Define the parameters to experiment with
-    # This section can be modified to test different sets of parameters and ranges.
     experiment_params = {
         'per_diem_short': [90.0, 95.0, 100.0, 105.0, 110.0],
         'per_diem_medium': [110.0, 115.0, 120.0, 125.0, 130.0],
@@ -52,7 +51,7 @@ def main():
         'spending_limit_long': [85.0, 90.0, 95.0],
     }
 
-    print(f"--- Running One-at-a-Time (OAT) Tuning on Model: {model_name} ---", file=sys.stderr)
+    print(f"--- Running Multi-Pass One-at-a-Time (OAT) Tuning on Model: {model_name} ---", file=sys.stderr)
 
     # 4. Establish a baseline with the default configuration
     print("Establishing baseline performance with default config...", file=sys.stderr)
@@ -65,45 +64,53 @@ def main():
     initial_result = copy.deepcopy(best_result)
     print(f"Baseline - Exact: {best_result['exact_matches']}, Close: {best_result['close_matches']}, Avg Error: ${best_result['avg_error']:.2f}\n", file=sys.stderr)
 
-    # 5. Iterate through each parameter and tune it greedily
-    for param_name, values_to_test in experiment_params.items():
-        print(f"--- Tuning Parameter: {param_name} (current value: {best_config.get(param_name)}) ---", file=sys.stderr)
-        
-        for value in values_to_test:
-            # Create a test config based on the current best, but with one parameter changed
-            config_to_test = copy.deepcopy(best_config)
-            config_to_test[param_name] = value
+    # 5. Iterate through multiple passes of tuning
+    num_passes = 3
+    param_names = list(experiment_params.keys())
 
-            # No need to re-test the current configuration
-            if config_to_test == best_config:
-                continue
+    for i in range(num_passes):
+        print(f"\n--- Starting Tuning Pass {i + 1}/{num_passes} ---", file=sys.stderr)
+        random.shuffle(param_names)
+        print(f"Tuning Order: {', '.join(param_names)}", file=sys.stderr)
 
-            results = run_evaluation(model_name, config_to_test, test_cases)
+        # Iterate through each parameter and tune it greedily
+        for param_name in param_names:
+            values_to_test = experiment_params[param_name]
+            print(f"--- Tuning Parameter: {param_name} (current value: {best_config.get(param_name)}) ---", file=sys.stderr)
+            
+            for value in values_to_test:
+                # Create a test config based on the current best, but with one parameter changed
+                config_to_test = copy.deepcopy(best_config)
+                config_to_test[param_name] = value
 
-            if results:
-                is_better = False
-                if results['exact_matches'] > best_result['exact_matches'] or \
-                   (results['exact_matches'] == best_result['exact_matches'] and \
-                    results['close_matches'] > best_result['close_matches']) or \
-                   (results['exact_matches'] == best_result['exact_matches'] and \
-                    results['close_matches'] == best_result['close_matches'] and \
-                    results['avg_error'] < best_result['avg_error']):
-                    is_better = True
-                
-                print(f"  Testing {param_name} = {value:<8} -> Exact: {results['exact_matches']:<4} | Avg Error: ${results['avg_error']:.2f}", file=sys.stderr, end='')
+                # No need to re-test the current configuration
+                if config_to_test == best_config:
+                    continue
 
-                if is_better:
-                    print("  >> New best config found!", file=sys.stderr)
-                    best_result = results
-                    best_config = config_to_test
-                else:
-                    print("", file=sys.stderr)
+                results = run_evaluation(model_name, config_to_test, test_cases)
+                if results:
+                    is_better = False
+                    if results['exact_matches'] > best_result['exact_matches'] or \
+                       (results['exact_matches'] == best_result['exact_matches'] and \
+                        results['close_matches'] > best_result['close_matches']) or \
+                       (results['exact_matches'] == best_result['exact_matches'] and \
+                        results['close_matches'] == best_result['close_matches'] and \
+                        results['avg_error'] < best_result['avg_error']):
+                        is_better = True
+                    
+                    print(f"  Testing {param_name} = {value:<8} -> Exact: {results['exact_matches']:<4} | Avg Error: ${results['avg_error']:.2f}", file=sys.stderr, end='')
+                    if is_better:
+                        print("  >> New best config found!", file=sys.stderr)
+                        best_result = results
+                        best_config = config_to_test
+                    else:
+                        print("", file=sys.stderr)
 
     # 6. Output the final results
-    print("\n--- OAT Tuning Complete ---", file=sys.stderr)
+    print("\n--- Multi-Pass OAT Tuning Complete ---", file=sys.stderr)
     print("Initial performance:", file=sys.stderr)
     print(f"  Exact: {initial_result['exact_matches']}, Close: {initial_result['close_matches']}, Avg Error: ${initial_result['avg_error']:.2f}", file=sys.stderr)
-    print("Best performing configuration found:", file=sys.stderr)
+    print("Best performing configuration found after {num_passes} passes:", file=sys.stderr)
     print(f"  Exact: {best_result['exact_matches']}, Close: {best_result['close_matches']}, Avg Error: ${best_result['avg_error']:.2f}", file=sys.stderr)
     
     output = {
