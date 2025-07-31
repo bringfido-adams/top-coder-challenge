@@ -1,0 +1,35 @@
+
+{
+  "best_performance": {
+    "model_name": "v3_configurable",
+    "total_cases": 1000,
+    "exact_matches": 0,
+    "close_matches": 5,
+    "avg_error": 557.8243905
+  },
+  "best_config": {
+    "duration_tier_medium": 4,
+    "duration_tier_long": 7,
+    "per_diem_short": 95.0,
+    "per_diem_medium": 130.0,
+    "per_diem_long": 100.0,
+    "mileage_rate_short": 0.58,
+    "mileage_rate_medium": 0.62,
+    "mileage_rate_long": 0.52,
+    "receipt_pct_short": 0.5,
+    "receipt_pct_medium": 0.65,
+    "receipt_pct_long": 0.4,
+    "receipt_min_threshold": 8.0,
+    "spending_limit_short": 75.0,
+    "spending_limit_medium": 110.0,
+    "spending_limit_long": 95.0,
+    "overspending_per_diem_multiplier": 0.7,
+    "efficiency_bonus_amount": 100.0,
+    "efficiency_bonus_min_miles_per_day": 180,
+    "efficiency_bonus_max_miles_per_day": 220,
+    "sweet_spot_combo_bonus_amount": 200.0,
+    "sweet_spot_combo_days": 5,
+    "sweet_spot_combo_min_miles_per_day": 180,
+    "sweet_spot_combo_max_spending_per_day": 100
+  }
+}
