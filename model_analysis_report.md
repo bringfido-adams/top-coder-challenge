@@ -130,3 +130,20 @@ The model was a success in achieving its primary goal. Performance data from `mo
     - **Shifted Focus to Feature Engineering:** By achieving a better score without having obvious, highly-sensitive parameters to thank for it, `v10_iter_3` implicitly made the case for more significant architectural changes. The gains could no longer be easily attributed to simple tuning, pointing toward the need for new, explicit features.
 - **Failures:**
     - **Unclear Mechanism of Improvement:** While successful, the exact reason for the improvement was not transparent. This "black box" success, while welcome, is less than ideal for a systematic reverse-engineering process. It underscored the need to move from tweaking parameters to explicitly architecting and adding new, understandable logical components, a direction taken by subsequent models.
+
+## Model Analysis: `v11_iter_4`
+### 1. Attributes & Purpose
+`v11_iter_4` continues the strategy of iterative refinement, building directly on `v10_iter_3`. After `v10` successfully broke the ~$501 performance plateau, the purpose of `v11` was to test if further incremental improvements could be gained by making minor, targeted manual adjustments based on the v10 tuning report. The model's configuration in `trainer/models/v11_iter_4.py` reflects small tweaks to parameters like `per_diem_long`, `mileage_rate_long`, and `receipt_pct_long`, representing a methodical attempt to squeeze out any remaining performance from the existing logic.
+
+### 2. Performance Analysis
+The performance data from `experiment-log.md` and `model_performance_tracker.jsonl` shows that this approach yielded another marginal, yet positive, result.
+- **Average Absolute Error:** The model managed to slightly lower the average error floor, with results consistently in the **~$488-$493** range, a small improvement over the ~$491-$493 range of its predecessor.
+- **Diminishing Returns:** While a new "best" performance was achieved, the gain was very small. The high-error cases (like #149 and #513) persisted with only negligible reductions in error. This strongly indicated that the model was at the absolute limit of what could be achieved by tuning its current set of parameters.
+
+### 3. Conclusion
+- **Successes:**
+    - **Incremental Gain:** The model successfully demonstrated that the analytical refinement loop could still produce small gains, establishing a new, slightly lower error floor.
+    - **Strategic Clarity:** Its primary success was providing a clear data point that the current feature set was exhausted. The marginal nature of the improvement made it undeniable that future progress would depend on feature engineering, not just parameter tuning.
+- **Failures:**
+    - **Insignificant Improvement:** The failure to significantly reduce error confirmed that the model logic was fundamentally incomplete. It could not solve the core problem for high-error cases.
+    - **End of the Road:** This model marked the effective end of the line for the "iterative manual tuning" phase of the project. It proved that to break the next performance barrier, a shift in strategy towards adding new logical components was necessary.
