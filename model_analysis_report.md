@@ -165,3 +165,20 @@ While most tuning runs for `v12_iter_5` showed only marginal gains (reducing the
 - **Failures:**
     - **Analytical Blind Spot:** The fact that this breakthrough was an accident highlights a failure in the project's analytical process up to this point. The core assumption that this parameter was a penalty had gone unchallenged for too long.
     - **Incomplete Logic (Still):** Fixing one major issue immediately revealed others. The new set of high-error cases proves that the model's logic is still far from a complete or accurate representation of the legacy system. It traded one set of problems for another, albeit with a much better overall average performance.
+
+## Model Analysis: `v13_iter_6`
+### 1. Attributes & Purpose
+`v13_iter_6` represents a critical strategic pivot in the project. After the accidental breakthrough of `v12_iter_5` revealed a fundamental flaw in the model's logic, `v13` was the first attempt to move beyond parameter tuning and begin intentional, hypothesis-driven **feature engineering**. Its purpose was to test a new logical component derived from Kevin's interviews: an `efficiency_spending_interaction_factor`. This new parameter was designed to reward trips that demonstrated both high mileage efficiency (`miles_per_day`) and spending frugality (`spending_per_day`), adding a new interaction term to the final calculation.
+
+### 2. Performance Analysis
+The performance data for `v13_iter_6` from `experiment-log.md` and `model_performance_tracker.jsonl` shows that the newly introduced feature was not successful.
+- **Average Absolute Error:** When using configurations that did *not* include the `v12` breakthrough (i.e., where `overspending_per_diem_multiplier` was < 1), the model's average error regressed, falling in the **~$490-$497** range. This was worse than the best performance of its predecessor `v12` (~$485).
+- **Feature Impact:** The new interaction factor failed to improve the score. In fact, it appeared to introduce noise that slightly worsened performance compared to a well-tuned version of the previous model. The one high-performing run for `v13` (with an error of ~$334) was not due to the new feature, but simply a rediscovery of the `v12` insight that setting `overspending_per_diem_multiplier` to a value greater than 1 was highly beneficial.
+- **High-Error Cases:** The model did not resolve the existing high-error cases. Without the overspending "bonus," it continued to fail on the same inputs as `v11` and earlier models.
+
+### 3. Conclusion
+- **Successes:**
+    - **Methodological Advance:** The primary success of this model was not in its performance, but in its methodology. It marked the project's official transition from refining existing parameters to architecting and testing new, explicit logical features. This was a crucial step toward building a more accurate model.
+- **Failures:**
+    - **Failed Feature:** The `efficiency_spending_interaction_factor` was a failure. It did not improve accuracy and, in most cases, made it slightly worse. This provided the valuable lesson that not all qualitative insights from interviews would translate into simple, effective features.
+    - **Reinforced Previous Findings:** Its failure re-emphasized that the single most important discovery so far was the accidental `v12` insight about the overspending "bonus." The project's focus needed to shift to understanding and building upon that breakthrough, rather than introducing unrelated features.
