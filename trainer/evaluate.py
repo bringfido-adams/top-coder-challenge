@@ -134,13 +134,13 @@ def main():
     print(f"--- Evaluation Summary for {args.model_name} ---")
     print(f"Exact Matches: {results['exact_matches']}/{results['total_cases']}")
     print(f"Average Error: ${results['avg_error']:.2f}")
-    print("\nReport content generated. Appending to reverse-engineer-plan.md...")
+    print("\nReport content generated. Appending to experiment-log.md...")
     # 5. Append report to the plan file
-    plan_filepath = os.path.join(os.path.dirname(__file__), '..', 'reverse-engineer-plan.md')
+    plan_filepath = os.path.join(os.path.dirname(__file__), '..', 'experiment-log.md')
     try:
         with open(plan_filepath, 'a') as plan_file:
             plan_file.write("\n" + report_content)
-        print("Successfully appended report to reverse-engineer-plan.md")
+        print("Successfully appended report to experiment-log.md")
     except IOError as e:
         print(f"Error writing to {plan_filepath}: {e}", file=sys.stderr)
         sys.exit(1)
