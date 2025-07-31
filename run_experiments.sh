@@ -21,6 +21,13 @@ if [ -z "$best_result_json" ]; then
     exit 1
 fi
 
+# Validate that the output is valid JSON before proceeding.
+if ! echo "$best_result_json" | jq -e . >/dev/null 2>&1; then
+    echo "Error: trainer/tuner.py did not produce valid JSON. Aborting. Output was:" >&2
+    echo "$best_result_json" >&2
+    exit 1
+fi
+
 echo "--- 2. Updating Best Configuration ---"
 # Use jq to extract the 'best_config' object and overwrite the solution's config file.
 echo "$best_result_json" | jq '.best_config' > solution/best_config.json
@@ -39,3 +46,4 @@ echo ""
 echo "--- ✅ Experiment and Evaluation Complete ---"
 echo "--- Best config saved to solution/best_config.json ---"
 echo "--- Report for the best config has been appended to reverse-engineer-plan.md ---
+
