@@ -1,0 +1,224 @@
+--- 1. Running Hyperparameter Tuning for model: v3_configurable ---
+--- Running Multi-Pass One-at-a-Time (OAT) Tuning on Model: v3_configurable ---
+Establishing baseline performance with default config...
+Baseline - Exact: 0, Close: 0, Avg Error: $671.55
+
+
+--- Starting Tuning Pass 1/3 ---
+Tuning Order: spending_limit_short, spending_limit_medium, receipt_pct_long, spending_limit_long, receipt_min_threshold, mileage_rate_long, per_diem_short, mileage_rate_short, per_diem_long, mileage_rate_medium, per_diem_medium, overspending_per_diem_multiplier, receipt_pct_short, receipt_pct_medium
+--- Tuning Parameter: spending_limit_short (current value: 75.0) ---
+  Testing spending_limit_short = 70.0     -> Exact: 0    | Avg Error: $671.61
+  Testing spending_limit_short = 80.0     -> Exact: 0    | Avg Error: $671.55
+--- Tuning Parameter: spending_limit_medium (current value: 120.0) ---
+  Testing spending_limit_medium = 110.0    -> Exact: 0    | Avg Error: $671.56
+  Testing spending_limit_medium = 130.0    -> Exact: 0    | Avg Error: $671.24  >> New best config found!
+--- Tuning Parameter: receipt_pct_long (current value: 0.5) ---
+  Testing receipt_pct_long = 0.4      -> Exact: 0    | Avg Error: $663.09  >> New best config found!
+  Testing receipt_pct_long = 0.5      -> Exact: 0    | Avg Error: $671.24
+  Testing receipt_pct_long = 0.6      -> Exact: 0    | Avg Error: $680.37
+--- Tuning Parameter: spending_limit_long (current value: 90.0) ---
+  Testing spending_limit_long = 85.0     -> Exact: 0    | Avg Error: $675.19
+  Testing spending_limit_long = 95.0     -> Exact: 0    | Avg Error: $655.17  >> New best config found!
+--- Tuning Parameter: receipt_min_threshold (current value: 10.0) ---
+  Testing receipt_min_threshold = 5.0      -> Exact: 0    | Avg Error: $655.18
+  Testing receipt_min_threshold = 8.0      -> Exact: 0    | Avg Error: $655.18
+  Testing receipt_min_threshold = 12.0     -> Exact: 0    | Avg Error: $655.18
+  Testing receipt_min_threshold = 15.0     -> Exact: 0    | Avg Error: $655.18
+--- Tuning Parameter: mileage_rate_long (current value: 0.5) ---
+  Testing mileage_rate_long = 0.45     -> Exact: 0    | Avg Error: $662.17  >> New best config found!
+  Testing mileage_rate_long = 0.48     -> Exact: 0    | Avg Error: $657.90  >> New best config found!
+  Testing mileage_rate_long = 0.5      -> Exact: 0    | Avg Error: $655.17
+  Testing mileage_rate_long = 0.52     -> Exact: 0    | Avg Error: $652.58
+--- Tuning Parameter: per_diem_short (current value: 100.0) ---
+  Testing per_diem_short = 90.0     -> Exact: 0    | Avg Error: $659.46  >> New best config found!
+  Testing per_diem_short = 95.0     -> Exact: 0    | Avg Error: $658.65  >> New best config found!
+  Testing per_diem_short = 100.0    -> Exact: 0    | Avg Error: $657.90
+  Testing per_diem_short = 105.0    -> Exact: 0    | Avg Error: $657.21
+  Testing per_diem_short = 110.0    -> Exact: 0    | Avg Error: $656.61
+--- Tuning Parameter: mileage_rate_short (current value: 0.58) ---
+  Testing mileage_rate_short = 0.55     -> Exact: 0    | Avg Error: $661.49
+  Testing mileage_rate_short = 0.6      -> Exact: 0    | Avg Error: $656.87
+  Testing mileage_rate_short = 0.62     -> Exact: 0    | Avg Error: $655.20
+--- Tuning Parameter: per_diem_long (current value: 90.0) ---
+  Testing per_diem_long = 80.0     -> Exact: 0    | Avg Error: $661.23
+  Testing per_diem_long = 85.0     -> Exact: 0    | Avg Error: $659.19
+  Testing per_diem_long = 95.0     -> Exact: 0    | Avg Error: $659.28
+  Testing per_diem_long = 100.0    -> Exact: 0    | Avg Error: $660.68
+--- Tuning Parameter: mileage_rate_medium (current value: 0.58) ---
+  Testing mileage_rate_medium = 0.55     -> Exact: 0    | Avg Error: $660.57
+  Testing mileage_rate_medium = 0.6      -> Exact: 0    | Avg Error: $657.38  >> New best config found!
+  Testing mileage_rate_medium = 0.62     -> Exact: 0    | Avg Error: $656.10  >> New best config found!
+--- Tuning Parameter: per_diem_medium (current value: 120.0) ---
+  Testing per_diem_medium = 110.0    -> Exact: 0    | Avg Error: $656.66
+  Testing per_diem_medium = 115.0    -> Exact: 0    | Avg Error: $656.38
+  Testing per_diem_medium = 125.0    -> Exact: 0    | Avg Error: $655.84
+  Testing per_diem_medium = 130.0    -> Exact: 0    | Avg Error: $655.58
+--- Tuning Parameter: overspending_per_diem_multiplier (current value: 0.5) ---
+  Testing overspending_per_diem_multiplier = 0.4      -> Exact: 0    | Avg Error: $698.65
+  Testing overspending_per_diem_multiplier = 0.6      -> Exact: 0    | Avg Error: $613.98
+  Testing overspending_per_diem_multiplier = 0.7      -> Exact: 0    | Avg Error: $572.49
+--- Tuning Parameter: receipt_pct_short (current value: 0.6) ---
+  Testing receipt_pct_short = 0.5      -> Exact: 0    | Avg Error: $655.95  >> New best config found!
+  Testing receipt_pct_short = 0.6      -> Exact: 0    | Avg Error: $656.10
+  Testing receipt_pct_short = 0.7      -> Exact: 0    | Avg Error: $656.25
+--- Tuning Parameter: receipt_pct_medium (current value: 0.75) ---
+  Testing receipt_pct_medium = 0.65     -> Exact: 0    | Avg Error: $653.39  >> New best config found!
+  Testing receipt_pct_medium = 0.75     -> Exact: 0    | Avg Error: $655.95
+  Testing receipt_pct_medium = 0.85     -> Exact: 0    | Avg Error: $658.52
+
+--- Starting Tuning Pass 2/3 ---
+Tuning Order: overspending_per_diem_multiplier, receipt_pct_long, mileage_rate_short, spending_limit_medium, per_diem_short, receipt_pct_medium, receipt_min_threshold, per_diem_long, spending_limit_long, mileage_rate_long, per_diem_medium, mileage_rate_medium, receipt_pct_short, spending_limit_short
+--- Tuning Parameter: overspending_per_diem_multiplier (current value: 0.5) ---
+  Testing overspending_per_diem_multiplier = 0.4      -> Exact: 0    | Avg Error: $695.94
+  Testing overspending_per_diem_multiplier = 0.6      -> Exact: 0    | Avg Error: $611.26
+  Testing overspending_per_diem_multiplier = 0.7      -> Exact: 0    | Avg Error: $569.78
+--- Tuning Parameter: receipt_pct_long (current value: 0.4) ---
+  Testing receipt_pct_long = 0.5      -> Exact: 0    | Avg Error: $661.67
+  Testing receipt_pct_long = 0.6      -> Exact: 0    | Avg Error: $671.22
+--- Tuning Parameter: mileage_rate_short (current value: 0.58) ---
+  Testing mileage_rate_short = 0.55     -> Exact: 0    | Avg Error: $656.26
+  Testing mileage_rate_short = 0.6      -> Exact: 0    | Avg Error: $651.61
+  Testing mileage_rate_short = 0.62     -> Exact: 0    | Avg Error: $649.94
+--- Tuning Parameter: spending_limit_medium (current value: 130.0) ---
+  Testing spending_limit_medium = 110.0    -> Exact: 0    | Avg Error: $653.94
+  Testing spending_limit_medium = 120.0    -> Exact: 0    | Avg Error: $653.70
+--- Tuning Parameter: per_diem_short (current value: 95.0) ---
+  Testing per_diem_short = 90.0     -> Exact: 0    | Avg Error: $654.22
+  Testing per_diem_short = 100.0    -> Exact: 0    | Avg Error: $652.64
+  Testing per_diem_short = 105.0    -> Exact: 0    | Avg Error: $651.94
+  Testing per_diem_short = 110.0    -> Exact: 0    | Avg Error: $651.33
+--- Tuning Parameter: receipt_pct_medium (current value: 0.65) ---
+  Testing receipt_pct_medium = 0.75     -> Exact: 0    | Avg Error: $655.95
+  Testing receipt_pct_medium = 0.85     -> Exact: 0    | Avg Error: $658.52
+--- Tuning Parameter: receipt_min_threshold (current value: 10.0) ---
+  Testing receipt_min_threshold = 5.0      -> Exact: 0    | Avg Error: $653.39
+  Testing receipt_min_threshold = 8.0      -> Exact: 0    | Avg Error: $653.39  >> New best config found!
+  Testing receipt_min_threshold = 10.0     -> Exact: 0    | Avg Error: $653.39
+  Testing receipt_min_threshold = 12.0     -> Exact: 0    | Avg Error: $653.40
+  Testing receipt_min_threshold = 15.0     -> Exact: 0    | Avg Error: $653.40
+--- Tuning Parameter: per_diem_long (current value: 90.0) ---
+  Testing per_diem_long = 80.0     -> Exact: 0    | Avg Error: $655.97
+  Testing per_diem_long = 85.0     -> Exact: 0    | Avg Error: $653.93
+  Testing per_diem_long = 95.0     -> Exact: 0    | Avg Error: $654.02
+  Testing per_diem_long = 100.0    -> Exact: 0    | Avg Error: $655.42
+--- Tuning Parameter: spending_limit_long (current value: 95.0) ---
+  Testing spending_limit_long = 85.0     -> Exact: 0    | Avg Error: $673.68
+  Testing spending_limit_long = 90.0     -> Exact: 0    | Avg Error: $661.45
+--- Tuning Parameter: mileage_rate_long (current value: 0.48) ---
+  Testing mileage_rate_long = 0.45     -> Exact: 0    | Avg Error: $657.66
+  Testing mileage_rate_long = 0.5      -> Exact: 0    | Avg Error: $650.67
+  Testing mileage_rate_long = 0.52     -> Exact: 0    | Avg Error: $648.07
+--- Tuning Parameter: per_diem_medium (current value: 120.0) ---
+  Testing per_diem_medium = 110.0    -> Exact: 0    | Avg Error: $653.95
+  Testing per_diem_medium = 115.0    -> Exact: 0    | Avg Error: $653.67
+  Testing per_diem_medium = 125.0    -> Exact: 0    | Avg Error: $653.13
+  Testing per_diem_medium = 130.0    -> Exact: 0    | Avg Error: $652.87
+--- Tuning Parameter: mileage_rate_medium (current value: 0.62) ---
+  Testing mileage_rate_medium = 0.55     -> Exact: 0    | Avg Error: $657.85
+  Testing mileage_rate_medium = 0.58     -> Exact: 0    | Avg Error: $655.94
+  Testing mileage_rate_medium = 0.6      -> Exact: 0    | Avg Error: $654.67
+--- Tuning Parameter: receipt_pct_short (current value: 0.5) ---
+  Testing receipt_pct_short = 0.6      -> Exact: 0    | Avg Error: $653.54
+  Testing receipt_pct_short = 0.7      -> Exact: 0    | Avg Error: $653.69
+--- Tuning Parameter: spending_limit_short (current value: 75.0) ---
+  Testing spending_limit_short = 70.0     -> Exact: 0    | Avg Error: $653.50
+  Testing spending_limit_short = 80.0     -> Exact: 0    | Avg Error: $653.39
+
+--- Starting Tuning Pass 3/3 ---
+Tuning Order: mileage_rate_short, spending_limit_long, per_diem_short, per_diem_medium, receipt_pct_short, overspending_per_diem_multiplier, receipt_pct_long, mileage_rate_long, per_diem_long, receipt_pct_medium, spending_limit_medium, spending_limit_short, mileage_rate_medium, receipt_min_threshold
+--- Tuning Parameter: mileage_rate_short (current value: 0.58) ---
+  Testing mileage_rate_short = 0.55     -> Exact: 0    | Avg Error: $656.26
+  Testing mileage_rate_short = 0.6      -> Exact: 0    | Avg Error: $651.61
+  Testing mileage_rate_short = 0.62     -> Exact: 0    | Avg Error: $649.94
+--- Tuning Parameter: spending_limit_long (current value: 95.0) ---
+  Testing spending_limit_long = 85.0     -> Exact: 0    | Avg Error: $673.68
+  Testing spending_limit_long = 90.0     -> Exact: 0    | Avg Error: $661.45
+--- Tuning Parameter: per_diem_short (current value: 95.0) ---
+  Testing per_diem_short = 90.0     -> Exact: 0    | Avg Error: $654.21
+  Testing per_diem_short = 100.0    -> Exact: 0    | Avg Error: $652.64
+  Testing per_diem_short = 105.0    -> Exact: 0    | Avg Error: $651.95
+  Testing per_diem_short = 110.0    -> Exact: 0    | Avg Error: $651.34
+--- Tuning Parameter: per_diem_medium (current value: 120.0) ---
+  Testing per_diem_medium = 110.0    -> Exact: 0    | Avg Error: $653.95
+  Testing per_diem_medium = 115.0    -> Exact: 0    | Avg Error: $653.67
+  Testing per_diem_medium = 125.0    -> Exact: 0    | Avg Error: $653.13
+  Testing per_diem_medium = 130.0    -> Exact: 0    | Avg Error: $652.87
+--- Tuning Parameter: receipt_pct_short (current value: 0.5) ---
+  Testing receipt_pct_short = 0.6      -> Exact: 0    | Avg Error: $653.54
+  Testing receipt_pct_short = 0.7      -> Exact: 0    | Avg Error: $653.69
+--- Tuning Parameter: overspending_per_diem_multiplier (current value: 0.5) ---
+  Testing overspending_per_diem_multiplier = 0.4      -> Exact: 0    | Avg Error: $695.94
+  Testing overspending_per_diem_multiplier = 0.6      -> Exact: 0    | Avg Error: $611.26
+  Testing overspending_per_diem_multiplier = 0.7      -> Exact: 0    | Avg Error: $569.78
+--- Tuning Parameter: receipt_pct_long (current value: 0.4) ---
+  Testing receipt_pct_long = 0.5      -> Exact: 0    | Avg Error: $661.67
+  Testing receipt_pct_long = 0.6      -> Exact: 0    | Avg Error: $671.22
+--- Tuning Parameter: mileage_rate_long (current value: 0.48) ---
+  Testing mileage_rate_long = 0.45     -> Exact: 0    | Avg Error: $657.66
+  Testing mileage_rate_long = 0.5      -> Exact: 0    | Avg Error: $650.67
+  Testing mileage_rate_long = 0.52     -> Exact: 0    | Avg Error: $648.07
+--- Tuning Parameter: per_diem_long (current value: 90.0) ---
+  Testing per_diem_long = 80.0     -> Exact: 0    | Avg Error: $655.97
+  Testing per_diem_long = 85.0     -> Exact: 0    | Avg Error: $653.93
+  Testing per_diem_long = 95.0     -> Exact: 0    | Avg Error: $654.02
+  Testing per_diem_long = 100.0    -> Exact: 0    | Avg Error: $655.42
+--- Tuning Parameter: receipt_pct_medium (current value: 0.65) ---
+  Testing receipt_pct_medium = 0.75     -> Exact: 0    | Avg Error: $655.95
+  Testing receipt_pct_medium = 0.85     -> Exact: 0    | Avg Error: $658.52
+--- Tuning Parameter: spending_limit_medium (current value: 130.0) ---
+  Testing spending_limit_medium = 110.0    -> Exact: 0    | Avg Error: $653.94
+  Testing spending_limit_medium = 120.0    -> Exact: 0    | Avg Error: $653.70
+--- Tuning Parameter: spending_limit_short (current value: 75.0) ---
+  Testing spending_limit_short = 70.0     -> Exact: 0    | Avg Error: $653.50
+  Testing spending_limit_short = 80.0     -> Exact: 0    | Avg Error: $653.39
+--- Tuning Parameter: mileage_rate_medium (current value: 0.62) ---
+  Testing mileage_rate_medium = 0.55     -> Exact: 0    | Avg Error: $657.85
+  Testing mileage_rate_medium = 0.58     -> Exact: 0    | Avg Error: $655.94
+  Testing mileage_rate_medium = 0.6      -> Exact: 0    | Avg Error: $654.67
+--- Tuning Parameter: receipt_min_threshold (current value: 8.0) ---
+  Testing receipt_min_threshold = 5.0      -> Exact: 0    | Avg Error: $653.39
+  Testing receipt_min_threshold = 10.0     -> Exact: 0    | Avg Error: $653.39
+  Testing receipt_min_threshold = 12.0     -> Exact: 0    | Avg Error: $653.40
+  Testing receipt_min_threshold = 15.0     -> Exact: 0    | Avg Error: $653.40
+
+--- Multi-Pass OAT Tuning Complete ---
+Initial performance:
+  Exact: 0, Close: 0, Avg Error: $671.55
+Best performing configuration found after {num_passes} passes:
+  Exact: 0, Close: 5, Avg Error: $653.39
+Error: trainer/tuner.py did not produce valid JSON. Aborting. Output was:
+
+{
+  "best_performance": {
+    "model_name": "v3_configurable",
+    "total_cases": 1000,
+    "exact_matches": 0,
+    "close_matches": 5,
+    "avg_error": 653.3908750000013
+  },
+  "best_config": {
+    "duration_tier_medium": 4,
+    "duration_tier_long": 7,
+    "per_diem_short": 95.0,
+    "per_diem_medium": 120.0,
+    "per_diem_long": 90.0,
+    "mileage_rate_short": 0.58,
+    "mileage_rate_medium": 0.62,
+    "mileage_rate_long": 0.48,
+    "receipt_pct_short": 0.5,
+    "receipt_pct_medium": 0.65,
+    "receipt_pct_long": 0.4,
+    "receipt_min_threshold": 8.0,
+    "spending_limit_short": 75.0,
+    "spending_limit_medium": 130.0,
+    "spending_limit_long": 95.0,
+    "overspending_per_diem_multiplier": 0.5,
+    "efficiency_bonus_amount": 100.0,
+    "efficiency_bonus_min_miles_per_day": 180,
+    "efficiency_bonus_max_miles_per_day": 220,
+    "sweet_spot_combo_bonus_amount": 200.0,
+    "sweet_spot_combo_days": 5,
+    "sweet_spot_combo_min_miles_per_day": 180,
+    "sweet_spot_combo_max_spending_per_day": 100
+  }
+}
