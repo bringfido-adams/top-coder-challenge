@@ -231,3 +231,21 @@ The model's performance represents a partial recovery but ultimately underscores
 - **Failures:**
     - **Failed to Beat `v12`:** The model did not come close to the performance of the `v12` breakthrough, reinforcing that the "overspending bonus" insight remains the most critical discovery in the project.
     - **Confirmed a Dead End:** It confirmed that layering complexity on top of an already-flawed foundation was not working. The project's path forward required abandoning this complex, multi-feature approach and returning to analyze and build upon the core `v12` insight.
+
+## Model Analysis: `v17_iter_10`
+### 1. Attributes & Purpose
+`v17_iter_10` continues the complex feature engineering path established by its recent predecessors. It appears to be another attempt to optimize the "kitchen sink" model that combines features from `v13`, `v14`, and `v15`, including the `efficiency_spending_interaction_factor`, tiered bonuses, and the `overspending_penalty_rate` system. The purpose was to see if a more aggressive or fortunate random search within this high-dimensional parameter space could find a combination that would finally outperform the accidental breakthrough of `v12_iter_5`.
+
+### 2. Performance Analysis
+The model was surprisingly successful in lowering the average error, establishing a new project record, as seen in `model_performance_tracker.jsonl` and `experiment-log.md`.
+- **Average Absolute Error:** `v17_iter_10` achieved a new best average absolute error, bringing it down to **~$315**. This was a significant improvement over both `v16` (~$410) and the previous record-holder `v12` (~$337).
+- **Mechanism of Improvement:** The success was not due to a single, clear insight. Instead, the tuner appears to have found a "sweet spot" configuration among the many complex, interacting parameters. Analysis of the configuration in `experiment-log.md` suggests that the `overspending_penalty_rate` was likely tuned to a very low value, mitigating the severe negative impact it had in previous versions, while other parameters found a fragile balance.
+- **New Error Profile:** While the *average* error dropped, the model's behavior became more volatile. It introduced a new set of high-error cases, as seen in the log. It began to severely over-reimburse on some trips (e.g., #358, #167) while still under-reimbursing on others (#149). This indicates that the model was not robust, and its low average error masked high-magnitude errors on a new subset of cases.
+
+### 3. Conclusion
+- **Successes:**
+    - **New Performance Record:** The model's primary success was setting a new performance record, breaking the ~$330 error barrier for the first time. It demonstrated that even a highly complex and potentially flawed model could be tuned to produce a low average error.
+- **Failures:**
+    - **Uninterpretable and Volatile:** The model is effectively a "black box." Its success comes from a fragile and complex balance of parameters, not from a clear, reverse-engineered logical principle. This makes it difficult to understand, maintain, or build upon.
+    - **Overfitting to the Average:** The model is a classic example of optimizing for a single metric (`avg_error`) at the expense of general reliability. It reduced the average error by introducing new, severe failure modes, making it less trustworthy overall despite the better headline number.
+    - **Strategic Dead End:** Despite its record-breaking performance, this model represents another dead end. Its success is not based on sound logic, and its complexity is a major liability. It reinforced the idea that the project needed to abandon this "kitchen sink" approach and return to simpler, more interpretable logic based on core insights like the `v12` "bonus".
