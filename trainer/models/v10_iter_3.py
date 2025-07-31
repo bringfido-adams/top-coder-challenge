@@ -1,10 +1,10 @@
-# This model is v9_iter_2, an iteration on the v8_iter_1 model, with parameters
+# This model is v10_iter_3, an iteration on the v9_iter_2 model, with parameters
 # adjusted based on the latest tuning report.
 def get_config():
     """
-    Returns the default configuration for the v9_iter_2 model.
-    These parameters are based on an analysis of the v8 tuning report.
-    Specifically, `per_diem_short`, `per_diem_long`, and `mileage_rate_medium`
+    Returns the default configuration for the v10_iter_3 model.
+    These parameters are based on an analysis of the v9 tuning report.
+    Specifically, `per_diem_short`, `per_diem_long`, `mileage_rate_long`, and `receipt_pct_long`
     were adjusted to their best-performing values from that report.
     """
     return {
@@ -12,28 +12,28 @@ def get_config():
         # Trips are categorized as short, medium, or long.
         'duration_tier_medium': 4,  # Trips >= this many days are medium.
         'duration_tier_long': 7,    # Trips >= this many days are long.
-        # --- Per Diem Rates (Adjusted based on v8 tuning) ---
+        # --- Per Diem Rates (Adjusted based on v9 tuning) ---
         # Base daily reimbursement amount.
-        'per_diem_short': 102.5125,
+        'per_diem_short': 102.5155,
         'per_diem_medium': 140.0,
-        'per_diem_long': 90.0195,
-        # --- Mileage Rates (Adjusted based on v8 tuning) ---
+        'per_diem_long': 90.0283,
+        # --- Mileage Rates (Adjusted based on v9 tuning) ---
         # Reimbursement per mile traveled.
         'mileage_rate_short': 0.6292,
         'mileage_rate_medium': 0.6550,
-        'mileage_rate_long': 0.5001,
-        # --- Receipt Handling (Inherited from v8) ---
+        'mileage_rate_long': 0.5011,
+        # --- Receipt Handling (Adjusted based on v9 tuning) ---
         # Percentage of receipt amount to reimburse.
         'receipt_pct_short': 0.4,
         'receipt_pct_medium': 0.6,
-        'receipt_pct_long': 0.3243,
+        'receipt_pct_long': 0.3241,
         'receipt_min_threshold': 10.0,  # Receipts below this are ignored.
-        # --- Overspending Penalties (Inherited from v8) ---
+        # --- Overspending Penalties (Inherited from v9) ---
         # Daily spending limits beyond which penalties apply.
         'spending_limit_short': 60.0,
         'spending_limit_medium': 100.0,
         'spending_limit_long': 105.0,
-        # This was a highly sensitive parameter. Adjusted to the best-performing value from the report.
+        # This was a highly sensitive parameter. The value is from previous tuning reports.
         'overspending_per_diem_multiplier': 0.7814,
         # --- Bonuses (from original hypothesis, not tuned in this version) ---
         # General efficiency bonus for miles/day in a sweet spot.
