@@ -2,9 +2,9 @@
 # numbers configurable. It adheres to the standard model interface.
 def get_config():
     """
-    Returns the default configuration for the v5 tuned model.
-    These parameters are based on the results from hyperparameter tuning,
-    incorporating insights from the sensitivity analysis report.
+    Returns the default configuration for the v6 refined model.
+    These parameters are based on an analysis of the v5 tuning report,
+    adjusting the most sensitive parameters towards better-performing values.
     """
     return {
         # --- Duration Tiers ---
@@ -12,37 +12,40 @@ def get_config():
         'duration_tier_medium': 4,  # Trips >= this many days are medium.
         'duration_tier_long': 7,    # Trips >= this many days are long.
 
-        # --- Per Diem Rates (Tuned) ---
+        # --- Per Diem Rates (Tuned from v5 run) ---
         # Base daily reimbursement amount.
-        'per_diem_short': 102.5056,
+        'per_diem_short': 102.51233294067383,
         'per_diem_medium': 140.0,
-        'per_diem_long': 90.0106,
+        'per_diem_long': 90.01927009162902,
 
-        # --- Mileage Rates (Tuned) ---
+        # --- Mileage Rates (Tuned from v5 run) ---
         # Reimbursement per mile traveled.
-        'mileage_rate_short': 0.6190,
-        'mileage_rate_medium': 0.6533,
-        'mileage_rate_long': 0.5001,
+        'mileage_rate_short': 0.629240478515625,
+        'mileage_rate_medium': 0.6533805664062501,
+        'mileage_rate_long': 0.5001158691406251,
 
-        # --- Receipt Handling (Tuned) ---
+        # --- Receipt Handling (Tuned from v5 run) ---
         # Percentage of receipt amount to reimburse.
-        'receipt_pct_short': 0.5266,
+        'receipt_pct_short': 0.4,
         'receipt_pct_medium': 0.6,
-        'receipt_pct_long': 0.3244,
+        'receipt_pct_long': 0.3242718261718754,
         'receipt_min_threshold': 10.0,  # Receipts below this are ignored.
 
-        # --- Overspending Penalties (Tuned) ---
+        # --- Overspending Penalties (Tuned from v5 run) ---
         # Daily spending limits beyond which penalties apply.
         'spending_limit_short': 75.0,
         'spending_limit_medium': 100.0,
         'spending_limit_long': 105.0,
-        'overspending_per_diem_multiplier': 0.4959, # Multiplier for per diem if overspending.
+
+        # This value was identified as highly sensitive and is adjusted based on the tuning report.
+        'overspending_per_diem_multiplier': 0.5959,
 
         # --- Bonuses (from original hypothesis, not tuned in this version) ---
         # General efficiency bonus for miles/day in a sweet spot.
         'efficiency_bonus_amount': 100.0,
         'efficiency_bonus_min_miles_per_day': 180,
         'efficiency_bonus_max_miles_per_day': 220,
+
         # Specific "Sweet Spot" combo bonus (Kevin's interview).
         'sweet_spot_combo_bonus_amount': 200.0,
         'sweet_spot_combo_days': 5,
@@ -101,7 +104,6 @@ def calculate_reimbursement(days, miles, receipts, config):
     # 5. Apply bonuses based on efficiency and other sweet spots
     # Note: The current logic assumes sweet spot combo and efficiency bonus are mutually exclusive.
     # The 'elif' ensures only one of these bonuses is applied.
-
     # Kevin's "Sweet Spot Combo"
     if (days == config['sweet_spot_combo_days'] and
             miles_per_day > config['sweet_spot_combo_min_miles_per_day'] and
