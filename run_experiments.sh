@@ -6,7 +6,14 @@
 set -e # Exit immediately if a command exits with a non-zero status.
 
 # --- Configuration ---
-MODEL_NAME="v3_configurable"
+# Check if a model name was provided. If not, print usage and exit.
+if [ -z "$1" ]; then
+    echo "Error: No model name provided. Please specify a model name as the first argument." >&2
+    echo "Usage: ./run_experiments.sh <model_name>" >&2
+    exit 1
+fi
+MODEL_NAME="$1"
+
 EXPERIMENT_TITLE="Automated Experiment Run: $(date)"
 ANALYSIS_TEXT="This report was generated automatically by run_experiments.sh. It evaluates the model's performance using the best configuration found during the hyperparameter tuning process. This optimal configuration has been saved to 'solution/best_config.json' and was used for this evaluation."
 
@@ -51,4 +58,3 @@ echo ""
 echo "--- ✅ Experiment and Evaluation Complete ---"
 echo "--- Best config saved to solution/best_config.json ---"
 echo "--- Report for the best config has been appended to reverse-engineer-plan.md ---"
-
