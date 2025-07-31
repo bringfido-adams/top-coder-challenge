@@ -57,6 +57,10 @@ def main():
     
     initial_result = copy.deepcopy(best_result)
     print(f"Baseline - Exact: {best_result['exact_matches']}, Close: {best_result['close_matches']}, Avg Error: ${best_result['avg_error']:.2f}\n", file=sys.stderr)
+    
+    # This list will hold data from every trial run for later analysis.
+    all_trials_data = []
+
     # 5. Iterate through multiple passes of tuning
     num_passes = 20
     MAX_ITERATIONS_PER_PARAM = 1000
@@ -98,6 +102,26 @@ def main():
                 result_up = run_evaluation(model_name, config_up, test_cases) if config_up != best_config else None
                 result_down = run_evaluation(model_name, config_down, test_cases) if config_down != best_config else None
                 
+                # Systematically collect data from every single evaluation run.
+                if result_up:
+                    all_trials_data.append({
+                        'pass': i + 1,
+                        'param_name': param_name,
+                        'value': value_up,
+                        'exact_matches': result_up['exact_matches'],
+                        'close_matches': result_up['close_matches'],
+                        'avg_error': result_up['avg_error'],
+                    })
+                if result_down:
+                    all_trials_data.append({
+                        'pass': i + 1,
+                        'param_name': param_name,
+                        'value': value_down,
+                        'exact_matches': result_down['exact_matches'],
+                        'close_matches': result_down['close_matches'],
+                        'avg_error': result_down['avg_error'],
+                    })
+
                 # Determine the best result from the two probes (up or down)
                 best_probe_res, best_probe_cfg = (result_up, config_up) if is_better(result_up, result_down) else (result_down, config_down)
                 
