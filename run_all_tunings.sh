@@ -1,15 +1,11 @@
 #!/bin/bash
 # This script orchestrates the tuning runs for multiple models sequentially.
 # It calls run_experiments.sh for each specified model and saves a version-specific report.
-
 set -e # Exit immediately if a command exits with a non-zero status.
-
 # --- Model Configurations ---
-MODELS=("v5_tuned_logic" "v6_refined_logic" "v7_final_model")
-
+MODELS=("v15_iter_8" "v16_iter_9" "v17_iter_10")
 # --- Script Logic ---
 echo "--- Starting Batch Tuning and Evaluation Process ---"
-
 for model_name in "${MODELS[@]}"; do
     report_filename="tuning_sensitivity_report_${model_name}_results.md"
     echo ""
@@ -22,7 +18,5 @@ for model_name in "${MODELS[@]}"; do
     
     echo "--- Finished processing ${model_name} ---"
 done
-
 echo ""
 echo "✅ All tuning runs completed successfully."
-
