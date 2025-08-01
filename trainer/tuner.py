@@ -1,16 +1,14 @@
 # trainer/tuner.py
 # This script performs hyperparameter tuning for a given model.
-
 import json
 import sys
 import os
 import random
+import argparse
 from copy import deepcopy
-
 # Add project root to path to allow for module imports
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
-from trainer.runner import load_model_module, load_cases
+from trainer.runner import load_model_module, load_cases, filter_cases
 from trainer.reporter import generate_report
 
 def get_hyperparameter_search_space(config):
@@ -29,7 +27,6 @@ def get_hyperparameter_search_space(config):
         'overspending_penalty_rate', 'overspending_receipt_pct_multiplier',
         'efficiency_spending_interaction_factor'
     ]
-
     for key in tunable_params:
         if key in config:
             value = config[key]
@@ -55,7 +52,6 @@ def run_trial(model_func, config, cases):
     exact_matches = 0
     close_matches = 0
     total_absolute_error = 0.0
-
     for case in cases:
         try:
             actual = model_func(case.days, case.miles, case.receipts, config)
@@ -68,7 +64,6 @@ def run_trial(model_func, config, cases):
         except Exception:
             # Ignore errors during calculation for a single case in a trial
             pass
-
     avg_error = total_absolute_error / num_cases if num_cases > 0 else 0
     
     return {
@@ -78,7 +73,7 @@ def run_trial(model_func, config, cases):
         'avg_error': avg_error,
     }
 
-def run_tuning(model_name, num_trials=50):
+def run_tuning(model_name, num_trials=50, case_filter=None):
     """
     Runs hyperparameter tuning for a given model using random search.
     """
@@ -100,6 +95,15 @@ def run_tuning(model_name, num_trials=50):
         print(f"Error: Could not load test cases from {cases_path}.", file=sys.stderr)
         sys.exit(1)
 
+    # Apply the case filter if one was provided.
+    if case_filter:
+        original_case_count = len(cases)
+        cases = filter_cases(cases, case_filter)
+        print(f"Filtered cases from {original_case_count} to {len(cases)} using filter: '{case_filter}'", file=sys.stderr)
+        if not cases:
+            print("Error: Case filter resulted in zero test cases. Aborting.", file=sys.stderr)
+            sys.exit(1)
+            
     search_space = get_hyperparameter_search_space(base_config)
     all_trial_data = []
     
@@ -117,7 +121,6 @@ def run_tuning(model_name, num_trials=50):
                     trial_config[param] = random.randint(int(low), int(high))
                 else:
                     trial_config[param] = random.uniform(low, high)
-
         results = run_trial(model_func, trial_config, cases)
         score = (results['exact_matches'] * 1000) + (results['close_matches'] * 10) - results['avg_error']
         
@@ -148,9 +151,10 @@ def run_tuning(model_name, num_trials=50):
     print(json.dumps(output_data, indent=2))
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        print("Usage: python trainer/tuner.py <model_name>", file=sys.stderr)
-        sys.exit(1)
+    parser = argparse.ArgumentParser(description="Run hyperparameter tuning for a given model.")
+    parser.add_argument('model_name', type=str, help="The name of the model to tune (e.g., 'v3_configurable').")
+    parser.add_argument('--case-filter', type=str, default=None, help="An optional expression to filter test cases (e.g., 'days > 6').")
     
-    model_name_arg = sys.argv[1]
-    run_tuning(model_name_arg)
+    args = parser.parse_args()
+    
+    run_tuning(args.model_name, case_filter=args.case_filter)
