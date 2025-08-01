@@ -8,12 +8,15 @@ from inspect import signature
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from trainer.runner import load_cases, load_model_module
 from trainer.reporter import generate_high_error_cluster_report
-def generate_report(model_name, config, results, high_error_cases, title, analysis):
+
+def generate_report(model_name, config, results, high_error_cases, title, analysis, baseline_results=None, baseline_high_error_cases=None):
     """
-    Generates a markdown report from the evaluation results.
+    Generates a markdown report from the evaluation results, with an optional
+    regression analysis against a baseline model.
     """
     # Format the configuration for display
     config_str = json.dumps(config, indent=2)
+
     # Format the main results
     exact_pct = (results['exact_matches'] / results['total_cases']) * 100 if results['total_cases'] > 0 else 0
     close_pct = (results['close_matches'] / results['total_cases']) * 100 if results['total_cases'] > 0 else 0
@@ -23,7 +26,8 @@ def generate_report(model_name, config, results, high_error_cases, title, analys
     Exact Matches (<= $0.01): {results['exact_matches']} ({exact_pct:.2f}%)
     Close Matches (<= $1.00): {results['close_matches']} ({close_pct:.2f}%)
     Average Abs. Error:    ${results['avg_error']:.2f}
-    """
+    """)
+
     # Format high-error cases
     high_error_summary = "--- Top 5 High-Error Cases ---\n"
     if not high_error_cases:
@@ -33,7 +37,28 @@ def generate_report(model_name, config, results, high_error_cases, title, analys
             case_str = f"Case #{case_num}: Input: (d:{case.days}, m:{case.miles}, r:${case.receipts:.2f})\n"
             result_str = f"  Expected: ${case.expected:.2f}, Got: ${actual:.2f}, Error: ${error:.2f}\n"
             high_error_summary += case_str + result_str
-    
+
+    # Generate regression analysis section if baseline is provided
+    regression_analysis_section = ""
+    if baseline_results:
+        error_delta = results['avg_error'] - baseline_results['avg_error']
+        error_comparison = "lower" if error_delta <= 0 else "higher"
+
+        main_error_case_nums = {case[0] for case in high_error_cases}
+        baseline_error_case_nums = {case[0] for case in baseline_high_error_cases} if baseline_high_error_cases is not None else set()
+
+        new_failures_count = len(main_error_case_nums - baseline_error_case_nums)
+        fixed_regressions_count = len(baseline_error_case_nums - main_error_case_nums)
+
+        regression_summary = textwrap.dedent(f"""
+        ### Regression Analysis vs. Baseline '{baseline_results['model_name']}'
+        - **Average Error**: ${results['avg_error']:.2f} (vs. ${baseline_results['avg_error']:.2f}). This is **${abs(error_delta):.2f} {error_comparison}** than the baseline.
+        - **Performance Changes on High-Error Cases**:
+          - **New Failures**: This model introduced **{new_failures_count}** new high-error cases that the baseline handled correctly.
+          - **Fixed Regressions**: This model fixed **{fixed_regressions_count}** high-error cases that were present in the baseline.
+        """).strip()
+        regression_analysis_section = f"\n\n{regression_summary}"
+
     # Combine main part into a markdown report
     report = textwrap.dedent(f"""
     ## {title}
@@ -43,16 +68,17 @@ def generate_report(model_name, config, results, high_error_cases, title, analys
     {config_str}
     ```
     **Analysis:**
-    {analysis}
+    {analysis}{regression_analysis_section}
+
     **Results:**
     ```
-    {results_summary.strip()}
-    {high_error_summary.strip()}
+    {results_summary.strip()}\n    {high_error_summary.strip()}
     ```
-    """
+    """)
+
     # Generate and append the high-error cluster report
     cluster_analysis_report = generate_high_error_cluster_report(high_error_cases)
-    
+
     return report + cluster_analysis_report
 
 def evaluate_model(model_name, calculate_reimbursement_func, config, test_cases):
@@ -190,6 +216,7 @@ def main():
     
     # Evaluate baseline model if provided
     baseline_results = None
+    baseline_high_error_cases = None
     if args.baseline_model:
         baseline_model_module = load_model_module(args.baseline_model)
         if baseline_model_module:
@@ -200,7 +227,7 @@ def main():
                 baseline_calc_func = getattr(baseline_model_module, 'calculate_reimbursement')
                 
                 print(f"\n--- Evaluating Baseline Model: {args.baseline_model} ---")
-                baseline_results, _ = evaluate_model(
+                baseline_results, baseline_high_error_cases = evaluate_model(
                     args.baseline_model,
                     baseline_calc_func,
                     baseline_config,
@@ -218,7 +245,9 @@ def main():
         main_results,
         main_high_error_cases,
         args.title,
-        args.analysis
+        args.analysis,
+        baseline_results,
+        baseline_high_error_cases
     )
     
     # Print summary to stdout for immediate feedback
