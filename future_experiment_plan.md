@@ -74,3 +74,30 @@ With a stable `v12`-based model established, the next logical step is to methodi
     2.  Re-introduce the logic for the "Sweet Spot Combo" bonus, controlled by tunable parameters (e.g., `sweet_spot_days`, `sweet_spot_min_miles_per_day`, `sweet_spot_max_spending_per_day`, `sweet_spot_bonus_amount`).
     3.  Run a focused tuning experiment on these parameters while keeping the baseline rates fixed.
 *   **Goal:** To isolate and quantify the exact performance contribution of this specific, high-potential bonus. If successful, it provides another robust, logical feature to add to the final model.
+
+## Proposed Enhancements to Reporting and Analysis
+To support the methodical, hypothesis-driven approach outlined above, the project's analytical toolchain must be enhanced. The current system successfully logs experiments but lacks deeper analytical capabilities to automatically surface insights and prevent strategic drift. The following enhancements are proposed to provide more robust guidance for future model development.
+
+### Proposal C1: Automated High-Error Case Clustering
+*   **Problem:** The current `evaluate.py` script identifies and lists the top 5 high-error cases, but performs no further analysis. This requires a manual, time-consuming review to spot patterns. As a result, critical model flaws, like the one discovered in `v18` that produced negative reimbursements, might only be noticed by chance.
+*   **Proposed Solution:** Enhance `trainer/reporter.py` (or create a new analysis script) to perform automated clustering on high-error cases. After an evaluation run, this tool would:
+    1.  Collect all cases where the error exceeds a defined threshold (e.g., >$200).
+    2.  Use simple clustering algorithms (e.g., k-means or rule-based bucketing) on the input features (`days`, `miles`, `receipts`, and derived metrics like `miles_per_day`).
+    3.  Generate a summary report that identifies common characteristics of failing test cases (e.g., "Cluster 1: 85% of high-error cases for trips < 3 days with high receipt values").
+*   **Goal:** To move from a simple list of failing cases to an automated summary of *types* of failing cases, immediately highlighting where the model's logic is weakest and guiding the next development cycle.
+
+### Proposal C2: Systematic Regression Testing and Reporting
+*   **Problem:** The project has experienced significant performance regressions (e.g., `v13`-`v16`) by pursuing new features while failing to build upon the most significant prior breakthrough (`v12`). The current reporting does not explicitly flag these regressions.
+*   **Proposed Solution:**
+    1.  Modify `run_experiments.sh` to always run an evaluation against a designated "stable baseline" model (e.g., the best-performing `v12_iter_5` configuration) in addition to the model being tested.
+    2.  Enhance `evaluate.py` to accept two model evaluation results. It would then generate a comparative report that explicitly highlights regressions.
+    3.  The report appended to `experiment-log.md` would include a new "Regression Analysis" section, stating: "This model's average error is $X higher/lower than the baseline" and "This model introduced new failures on N cases that the baseline handled correctly."
+*   **Goal:** To make performance regressions impossible to ignore, ensuring that every new model is strictly evaluated against the best-known stable model. This codifies the "do no harm" principle and prevents strategic drift.
+
+### Proposal C3: A/B Feature Testing Framework
+*   **Problem:** The current plan involves creating new model files (`v24_...`, `v25_...`) for each new feature idea. This is brittle, leads to code duplication, and makes it hard to test combinations of features.
+*   **Proposed Solution:** Refactor the core model logic to be driven by "feature flags" within the configuration file.
+    1.  The `calculate_reimbursement` function would be modified to check for boolean flags in its `config` dictionary (e.g., `"feature_simple_efficiency_bonus": true`).
+    2.  The core logic for a feature would only execute if its corresponding flag is active.
+    3.  `trainer/tuner.py` would be enhanced to not only tune parameter values but also to run trials that systematically turn these feature flags on and off.
+*   **Goal:** To create a robust A/B testing framework for new logic. This would allow for the methodical isolation of a feature's impact, testing for interactions between features, and avoiding the proliferation of nearly-identical model files, thereby adhering more closely to the "Isolate Variables" principle.
