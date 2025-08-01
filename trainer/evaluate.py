@@ -23,7 +23,7 @@ def generate_report(model_name, config, results, high_error_cases, title, analys
     Exact Matches (<= $0.01): {results['exact_matches']} ({exact_pct:.2f}%)
     Close Matches (<= $1.00): {results['close_matches']} ({close_pct:.2f}%)
     Average Abs. Error:    ${results['avg_error']:.2f}
-    """)
+    """
     # Format high-error cases
     high_error_summary = "--- Top 5 High-Error Cases ---\n"
     if not high_error_cases:
@@ -49,12 +49,50 @@ def generate_report(model_name, config, results, high_error_cases, title, analys
     {results_summary.strip()}
     {high_error_summary.strip()}
     ```
-    """)
-
+    """
     # Generate and append the high-error cluster report
     cluster_analysis_report = generate_high_error_cluster_report(high_error_cases)
     
     return report + cluster_analysis_report
+
+def evaluate_model(model_name, calculate_reimbursement_func, config, test_cases):
+    """Runs a model against a set of test cases and returns performance metrics."""
+    num_cases = len(test_cases)
+    exact_matches = 0
+    close_matches = 0
+    total_absolute_error = 0.0
+    high_error_cases = []
+    for i, case in enumerate(test_cases):
+        try:
+            actual = calculate_reimbursement_func(case.days, case.miles, case.receipts, config)
+            error = abs(actual - case.expected)
+            
+            total_absolute_error += error
+            
+            if error <= 0.01:
+                exact_matches += 1
+            
+            if error <= 1.00:
+                close_matches += 1
+            
+            if error > 1.00:
+                high_error_cases.append((i + 1, case, actual, error))
+        except Exception as e:
+            print(f"Error during calculation for model {model_name} with case {case}: {e}", file=sys.stderr)
+            
+    avg_error = total_absolute_error / num_cases if num_cases > 0 else 0
+    
+    results = {
+        'model_name': model_name,
+        'total_cases': num_cases,
+        'exact_matches': exact_matches,
+        'close_matches': close_matches,
+        'avg_error': avg_error,
+    }
+    # Sort high-error cases by error descending
+    high_error_cases.sort(key=lambda x: x[3], reverse=True)
+    
+    return results, high_error_cases
 
 def main():
     """Main function to evaluate a model, generate a report, or trace a single case."""
@@ -68,11 +106,15 @@ def main():
     
     # New argument for tracing
     parser.add_argument('--trace-case', type=int, help="The case number (1-based) to trace. If used, reporting is skipped.")
+    # New argument for baseline model comparison
+    parser.add_argument('--baseline-model', type=str, help="An optional baseline model to compare against for regression testing.")
     args = parser.parse_args()
+    
     # 1. Load model and config
     model_module = load_model_module(args.model_name)
     if not model_module:
         sys.exit(1)
+    
     config = None
     if args.config_file:
         try:
@@ -81,6 +123,7 @@ def main():
         except (FileNotFoundError, json.JSONDecodeError) as e:
             print(f"Error loading config file '{args.config_file}': {e}", file=sys.stderr)
             sys.exit(1)
+    
     try:
         if config is None:
             # Use model's default config if no file is provided
@@ -90,12 +133,14 @@ def main():
     except AttributeError as e:
         print(f"Error: Model '{args.model_name}' is missing a required function: {e}", file=sys.stderr)
         sys.exit(1)
+    
     # 2. Load test cases
     cases_path = os.path.join(os.path.dirname(__file__), '..', 'public_cases.json')
     test_cases = load_cases(cases_path)
     if not test_cases:
         print("Error: Could not load test cases.", file=sys.stderr)
         sys.exit(1)
+    
     # 3. Handle tracing if requested
     if args.trace_case:
         case_num = args.trace_case
@@ -130,58 +175,56 @@ def main():
         print(f"Actual:   ${actual:.2f}")
         print("--------------------")
         sys.exit(0)
+    
     # 4. Handle standard evaluation (if not tracing)
     if not args.title or not args.analysis:
         parser.error("--title and --analysis are required for evaluation mode (when not using --trace-case).")
     
-    num_cases = len(test_cases)
-    exact_matches = 0
-    close_matches = 0
-    total_absolute_error = 0.0
-    high_error_cases = []
-    for i, case in enumerate(test_cases):
-        try:
-            actual = calculate_reimbursement_func(case.days, case.miles, case.receipts, config)
-            error = abs(actual - case.expected)
-            
-            total_absolute_error += error
-            
-            if error <= 0.01:
-                exact_matches += 1
-            
-            if error <= 1.00:
-                close_matches += 1
-            
-            if error > 1.00:
-                high_error_cases.append((i + 1, case, actual, error))
-        except Exception as e:
-            print(f"Error during calculation for model {args.model_name} with case {case}: {e}", file=sys.stderr)
-    avg_error = total_absolute_error / num_cases if num_cases > 0 else 0
+    # Evaluate main model
+    main_results, main_high_error_cases = evaluate_model(
+        args.model_name,
+        calculate_reimbursement_func,
+        config,
+        test_cases
+    )
     
-    results = {
-        'model_name': args.model_name,
-        'total_cases': num_cases,
-        'exact_matches': exact_matches,
-        'close_matches': close_matches,
-        'avg_error': avg_error,
-    }
-    # Sort high-error cases by error descending
-    high_error_cases.sort(key=lambda x: x[3], reverse=True)
+    # Evaluate baseline model if provided
+    baseline_results = None
+    if args.baseline_model:
+        baseline_model_module = load_model_module(args.baseline_model)
+        if baseline_model_module:
+            try:
+                # Baselines use their default config
+                get_baseline_config_func = getattr(baseline_model_module, 'get_config')
+                baseline_config = get_baseline_config_func()
+                baseline_calc_func = getattr(baseline_model_module, 'calculate_reimbursement')
+                
+                print(f"\n--- Evaluating Baseline Model: {args.baseline_model} ---")
+                baseline_results, _ = evaluate_model(
+                    args.baseline_model,
+                    baseline_calc_func,
+                    baseline_config,
+                    test_cases
+                )
+                print(f"Baseline Exact Matches: {baseline_results['exact_matches']}/{baseline_results['total_cases']}")
+                print(f"Baseline Average Error: ${baseline_results['avg_error']:.2f}\n")
+            except Exception as e:
+                print(f"Warning: Could not evaluate baseline model '{args.baseline_model}'. Error: {e}", file=sys.stderr)
     
-    # 5. Generate and output the report
+    # 5. Generate and output the report for the MAIN model
     report_content = generate_report(
         args.model_name,
         config,
-        results,
-        high_error_cases,
+        main_results,
+        main_high_error_cases,
         args.title,
         args.analysis
     )
     
     # Print summary to stdout for immediate feedback
     print(f"--- Evaluation Summary for {args.model_name} ---")
-    print(f"Exact Matches: {results['exact_matches']}/{results['total_cases']}")
-    print(f"Average Error: ${results['avg_error']:.2f}")
+    print(f"Exact Matches: {main_results['exact_matches']}/{main_results['total_cases']}")
+    print(f"Average Error: ${main_results['avg_error']:.2f}")
     print("\nReport content generated. Appending to experiment-log.md...")
     
     # 6. Append report to the plan file
@@ -193,5 +236,6 @@ def main():
     except IOError as e:
         print(f"Error writing to {plan_filepath}: {e}", file=sys.stderr)
         sys.exit(1)
+
 if __name__ == "__main__":
     main()
