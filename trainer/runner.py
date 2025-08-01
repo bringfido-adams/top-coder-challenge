@@ -4,10 +4,8 @@ import os
 import sys
 import importlib
 from collections import namedtuple
-
 # Define a simple data structure for test cases.
 Case = namedtuple('Case', ['days', 'miles', 'receipts', 'expected'])
-
 def load_cases(filepath):
     """Loads test cases from a JSON file."""
     try:
@@ -43,7 +41,6 @@ def load_cases(filepath):
     except json.JSONDecodeError:
         print(f"Error: Could not decode JSON from {filepath}", file=sys.stderr)
         return []
-
 def load_model_module(model_name):
     """Dynamically loads a model module from the trainer.models package."""
     try:
@@ -54,7 +51,6 @@ def load_model_module(model_name):
     except ImportError:
         print(f"Error: Model '{model_name}' not found at '{model_module_path}.py'.", file=sys.stderr)
         return None
-
 def filter_cases(cases, filter_str):
     """
     Filters a list of Case objects based on a Python expression.
