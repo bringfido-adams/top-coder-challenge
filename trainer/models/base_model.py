@@ -120,4 +120,3 @@ class BaseModel:
             trace("No bonuses applied.")
         trace(f"Final Reimbursement: ${reimbursement:.2f}")
         return reimbursement
-
