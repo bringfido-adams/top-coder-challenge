@@ -6,24 +6,40 @@
 # 4. Evaluating the performance of the model with the BEST parameters and appending a report to the plan.
 set -e # Exit immediately if a command exits with a non-zero status.
 
-# --- Configuration ---
-# Check if a model name was provided. If not, print usage and exit.
+# --- Configuration & Argument Parsing ---
+# Check if a model name was provided.
 if [ -z "$1" ]; then
     echo "Error: No model name provided. Please specify a model name as the first argument." >&2
-    echo "Usage: ./run_experiments.sh <model_name> [output_report_filename]" >&2
+    echo "Usage: ./run_experiments.sh <model_name> [output_report_filename] [--case-filter \"<filter_expression>\"]" >&2
     exit 1
 fi
 
 MODEL_NAME="$1"
-REPORT_FILENAME="$2" # Optional: a filename to save the sensitivity report to.
+shift # Consume model name
+
+REPORT_FILENAME=""
+TUNER_ARGS=()
+
+# The next argument might be the optional report filename, but only if it doesn't start with a dash.
+if [[ "$#" -gt 0 ]] && [[ "$1" != --* ]]; then
+    REPORT_FILENAME="$1"
+    shift
+fi
+
+# All remaining arguments are passed to the tuner script.
+TUNER_ARGS=("$@")
 
 EXPERIMENT_TITLE="Automated Experiment Run: $(date)"
 ANALYSIS_TEXT="This report was generated automatically by run_experiments.sh. It evaluates the model's performance using the best configuration found during the hyperparameter tuning process. This optimal configuration has been saved to 'solution/best_config.json' and was used for this evaluation."
 
 # --- Script Logic ---
 echo "--- 1. Running Hyperparameter Tuning for model: ${MODEL_NAME} ---"
+if [ ${#TUNER_ARGS[@]} -gt 0 ]; then
+    echo "Passing extra arguments to tuner: ${TUNER_ARGS[*]}"
+fi
+
 # Run the tuning script and capture its JSON output.
-best_result_json=$(python3 trainer/tuner.py ${MODEL_NAME})
+best_result_json=$(python3 trainer/tuner.py "${MODEL_NAME}" "${TUNER_ARGS[@]}")
 
 # Check for empty output.
 if [ -z "$best_result_json" ]; then
