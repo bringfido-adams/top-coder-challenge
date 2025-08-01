@@ -1,14 +1,15 @@
 # trainer/reporter.py
 """
-Contains logic for analyzing and reporting on hyperparameter tuning experiments.
-This module takes raw tuning data, performs analysis, and generates a
-markdown report summarizing the findings.
+Contains logic for generating reports for the training process.
+This includes analyzing and reporting on hyperparameter tuning experiments
+and clustering high-error cases from evaluation runs.
 """
 import sys
 import pandas as pd
 import numpy as np
 import textwrap
 import json
+
 def _analyze_parameter(param_name, df):
     """
     Analyzes a single parameter's impact on performance.
@@ -62,6 +63,7 @@ def _analyze_parameter(param_name, df):
             )
             report_lines.append(line)
     return "\n".join(report_lines)
+
 def _analyze_parameter_sensitivity(df):
     """
     Analyzes how changes in each hyperparameter affect performance scores
@@ -109,6 +111,7 @@ def _analyze_parameter_sensitivity(df):
         report_lines.append(f"- **{param_name}**: Sensitivity Score = `{sensitivity:.2f}`")
         
     return "\n".join(report_lines)
+
 def _analyze_correlations(df):
     """
     Analyzes correlations between hyperparameters and performance metrics.
@@ -151,6 +154,7 @@ def _analyze_correlations(df):
     finally:
         if 'trial_key' in df.columns:
             df.drop(columns=['trial_key'], inplace=True, errors='ignore')
+
 def _summarize_best_performing_configs(df):
     """
     Summarizes the top 5 performing configurations from the tuning runs.
@@ -191,7 +195,8 @@ def _summarize_best_performing_configs(df):
     finally:
         if 'trial_key' in df.columns:
             df.drop(columns=['trial_key'], inplace=True, errors='ignore')
-def generate_report(tuning_data, output_filepath):
+
+def generate_tuning_report(tuning_data, output_filepath):
     """
     Analyzes raw tuning data and generates a detailed markdown report.
     This function serves as the main entry point for the reporting module.
@@ -269,19 +274,15 @@ def generate_high_error_cluster_report(high_error_cases):
     """
     if not high_error_cases:
         return "\n--- High-Error Case Cluster Analysis ---\nNo high-error cases to analyze.\n"
-
     clusters = {}
     total_high_error_cases = len(high_error_cases)
-
     # Bucketing rules
     # Each case can fall into multiple buckets (one for each dimension)
     for _, case, _, error in high_error_cases:
         days = case.days
         if days == 0: continue
-
         miles_per_day = case.miles / days
         spending_per_day = case.receipts / days
-
         # Dimension 1: Trip Duration
         if days <= 3:
             key = "Short Trips (<=3 days)"
@@ -292,7 +293,6 @@ def generate_high_error_cluster_report(high_error_cases):
         
         if key not in clusters: clusters[key] = []
         clusters[key].append(error)
-
         # Dimension 2: Mileage Efficiency
         if miles_per_day < 100:
             key = "Low Mileage/Day (<100)"
@@ -300,7 +300,6 @@ def generate_high_error_cluster_report(high_error_cases):
             key = "Medium Mileage/Day (100-250)"
         else: # > 250
             key = "High Mileage/Day (>250)"
-
         if key not in clusters: clusters[key] = []
         clusters[key].append(error)
         
@@ -311,10 +310,8 @@ def generate_high_error_cluster_report(high_error_cases):
             key = "Medium Spending/Day ($75-$150)"
         else: # > 150
             key = "High Spending/Day (>$150)"
-
         if key not in clusters: clusters[key] = []
         clusters[key].append(error)
-
     
     # Filter out clusters that are too small to be significant
     min_cluster_size = max(5, int(total_high_error_cases * 0.05))
@@ -322,15 +319,12 @@ def generate_high_error_cluster_report(high_error_cases):
         k: v for k, v in clusters.items() 
         if len(v) >= min_cluster_size
     }
-
     if not meaningful_clusters:
         return "\n--- High-Error Case Cluster Analysis ---\nNo significant patterns found in high-error cases.\n"
-
     report_lines = ["\n\n--- High-Error Case Cluster Analysis ---", "Common characteristics of failing test cases:"]
     
     # Sort clusters by the number of cases they contain, descending
     sorted_clusters = sorted(meaningful_clusters.items(), key=lambda item: len(item[1]), reverse=True)
-
     for cluster_name, errors in sorted_clusters:
         count = len(errors)
         percentage = (count / total_high_error_cases) * 100
@@ -339,9 +333,9 @@ def generate_high_error_cluster_report(high_error_cases):
         report_lines.append(
             f"- **{cluster_name}**: Accounts for **{count} cases ({percentage:.1f}%)** of high errors, with an average error of **${avg_cluster_error:.2f}**."
         )
-
     return "\n".join(report_lines) + "\n"
         
 if __name__ == '__main__':
     print("This script is intended to be used as a module from other scripts (e.g., tuner.py).", file=sys.stderr)
-    print("To test, you would call generate_report() with sample data.", file=sys.stderr)
+    print("To test, you would call generate_tuning_report() with sample data.", file=sys.stderr)
+

@@ -9,7 +9,7 @@ from copy import deepcopy
 # Add project root to path to allow for module imports
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from trainer.runner import load_model_module, load_cases, filter_cases
-from trainer.reporter import generate_report
+from trainer.reporter import generate_tuning_report
 
 def get_hyperparameter_search_space(config):
     """
@@ -80,7 +80,6 @@ def run_tuning(model_name, num_trials=50, case_filter=None):
     model_module = load_model_module(model_name)
     if not model_module:
         sys.exit(1)
-
     try:
         get_config_func = getattr(model_module, 'get_config')
         base_config = get_config_func()
@@ -88,13 +87,11 @@ def run_tuning(model_name, num_trials=50, case_filter=None):
     except AttributeError as e:
         print(f"Error: Model '{model_name}' is missing a required function: {e}", file=sys.stderr)
         sys.exit(1)
-
     cases_path = os.path.join(os.path.dirname(__file__), '..', 'public_cases.json')
     cases = load_cases(cases_path)
     if not cases:
         print(f"Error: Could not load test cases from {cases_path}.", file=sys.stderr)
         sys.exit(1)
-
     # Apply the case filter if one was provided.
     if case_filter:
         original_case_count = len(cases)
@@ -112,7 +109,6 @@ def run_tuning(model_name, num_trials=50, case_filter=None):
     baseline_score = (baseline_results['exact_matches'] * 1000) + (baseline_results['close_matches'] * 10) - baseline_results['avg_error']
     best_performance = {**baseline_results, 'score': baseline_score}
     best_config = base_config
-
     for _ in range(num_trials - 1):
         trial_config = deepcopy(base_config)
         for param, (low, high) in search_space.items():
@@ -133,11 +129,10 @@ def run_tuning(model_name, num_trials=50, case_filter=None):
             if param in search_space:
                 log_entry = {'param_name': param, 'value': value, **results, 'score': score}
                 all_trial_data.append(log_entry)
-
     # Generate sensitivity report, but prevent it from crashing the script.
     try:
         if all_trial_data:
-            generate_report(all_trial_data, 'tuning_sensitivity_report.md')
+            generate_tuning_report(all_trial_data, 'tuning_sensitivity_report.md')
     except Exception as e:
         # This ensures that even if reporting fails, we still get the crucial JSON output.
         print(f"Warning: Failed to generate sensitivity report in tuner.py: {e}", file=sys.stderr)
