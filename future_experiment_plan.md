@@ -52,3 +52,25 @@ The accidental discovery of the "overspending bonus" in model `v12_iter_5` repre
     2.  Run a focused hyperparameter tuning experiment (`run_experiments.sh`) that *only* varies the six core rate parameters: `per_diem_short`, `per_diem_medium`, `per_diem_long`, `mileage_rate_short`, `mileage_rate_medium`, and `mileage_rate_long`.
     3.  All other parameters, especially `overspending_per_diem_multiplier`, will remain fixed.
 *   **Goal:** To re-optimize the foundational reimbursement calculations on top of the stable `v12` logic, creating an even more accurate baseline before proceeding to test new features.
+
+## Experiment Series B: Hypothesis-Driven Feature Introduction
+With a stable `v12`-based model established, the next logical step is to methodically test new, simple features. This series of experiments is designed to build upon the baseline, one hypothesis at a time, to see if clean, interpretable features can provide a performance lift without introducing the volatility and complexity that plagued models `v13`-`v22`.
+
+### Experiment B1: Test a Simple, Non-Tiered Efficiency Bonus
+*   **Purpose:** To test if a single, globally-applied efficiency bonus can improve performance on cases where travelers are highly efficient, without the complexity of tiered bonuses.
+*   **Hypothesis:** The previous tiered efficiency bonuses (`efficiency_bonus_short`, etc.) may have been too complex or poorly tuned. A simpler approach—a single bonus for any trip that meets a clear efficiency benchmark—might provide a more consistent and interpretable performance gain.
+*   **Method:**
+    1.  Create a new model, `v24_simple_efficiency_bonus`, which inherits its core logic from `v23_v12_baseline`.
+    2.  Add a new, non-tiered bonus calculation. If `miles_per_day` exceeds a tunable threshold (e.g., `efficiency_threshold_miles_per_day`), a flat bonus amount (e.g., `simple_efficiency_bonus_amount`) is added to the reimbursement.
+    3.  The model's `get_config()` will add these two new parameters to the dictionary.
+    4.  Run a focused hyperparameter tuning experiment that varies *only* these two new parameters against the fixed baseline configuration.
+*   **Goal:** To determine if a simple, understandable efficiency incentive provides a clean performance lift. Success would be measured by a reduction in average error without a significant increase in error for any specific subset of cases, proving the feature's value.
+
+### Experiment B2: Test a "Sweet Spot Combo" Bonus
+*   **Purpose:** To validate and refine the "Sweet Spot Combo" bonus identified by Kevin in the interviews and previously implemented in early models.
+*   **Hypothesis:** The original "Sweet Spot Combo" bonus was a powerful feature, but its effectiveness may have been masked or confounded by other flawed logic in earlier models. Testing it in isolation on top of the stable `v23` baseline will clarify its true impact.
+*   **Method:**
+    1.  Create a new model, `v25_sweet_spot_bonus`, inheriting from `v23_v12_baseline`.
+    2.  Re-introduce the logic for the "Sweet Spot Combo" bonus, controlled by tunable parameters (e.g., `sweet_spot_days`, `sweet_spot_min_miles_per_day`, `sweet_spot_max_spending_per_day`, `sweet_spot_bonus_amount`).
+    3.  Run a focused tuning experiment on these parameters while keeping the baseline rates fixed.
+*   **Goal:** To isolate and quantify the exact performance contribution of this specific, high-potential bonus. If successful, it provides another robust, logical feature to add to the final model.
