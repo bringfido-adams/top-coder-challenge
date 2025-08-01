@@ -1,25 +1,21 @@
 # trainer/models/base_model.py
-
 class BaseModel:
     """
     A base class for reimbursement models to provide a common structure
     and tracing capabilities for debugging and analysis.
     """
-
     def get_config(self):
         """
         Returns the default configuration for the model.
         This method should be overridden by subclasses.
         """
         raise NotImplementedError("Subclasses must implement get_config()")
-
     def calculate_reimbursement(self, days, miles, receipts, config, trace_log=None):
         """
         Calculates reimbursement with detailed step-by-step tracing.
         This implementation is based on v12_iter_5 logic, which serves as the
         stable baseline for future experiments.
         Subclasses can override this method to implement different logic.
-
         :param int days: The number of days for the trip.
         :param int miles: The number of miles traveled.
         :param float receipts: The total amount of receipts.
@@ -31,18 +27,14 @@ class BaseModel:
         def trace(message):
             if isinstance(trace_log, list):
                 trace_log.append(message)
-
         trace(f"Input: (d:{days}, m:{miles}, r:${receipts})")
-
         if days <= 0:
             trace("Trip duration is zero or negative, returning 0.0")
             return 0.0
-
         # Calculate derived features for use in logic
         miles_per_day = miles / days if days > 0 else 0
         spending_per_day = receipts / days if days > 0 else 0
         trace(f"Derived: miles_per_day={miles_per_day:.2f}, spending_per_day=${spending_per_day:.2f}")
-
         # 1. Determine trip tier and get base rates from config
         tier = None
         if 1 <= days < config['duration_tier_medium']:  # Short Trip
@@ -69,18 +61,18 @@ class BaseModel:
         trace(f"  - mileage_rate: ${mileage_rate:.4f}")
         trace(f"  - receipt_pct: {receipt_pct:.2f}")
         trace(f"  - spending_limit: ${spending_limit:.2f}/day")
-
-        # 2. Check for overspending penalty
+        # 2. Check for overspending
         is_overspending = spending_per_day > spending_limit
         original_per_diem_rate = per_diem_rate
         if is_overspending:
-            per_diem_rate *= config['overspending_per_diem_multiplier']
-            trace(f"OVERSPENDING DETECTED: spending_per_day (${spending_per_day:.2f}) > limit (${spending_limit:.2f})")
+            multiplier = config['overspending_per_diem_multiplier']
+            overspending_type = "BONUS" if multiplier > 1 else "PENALTY"
+            per_diem_rate *= multiplier
+            trace(f"OVERSPENDING DETECTED ({overspending_type}): spending_per_day (${spending_per_day:.2f}) > limit (${spending_limit:.2f})")
             trace(f"  - Applying overspending multiplier ({config['overspending_per_diem_multiplier']}) to per diem rate.")
             trace(f"  - New per diem rate: ${original_per_diem_rate:.2f} -> ${per_diem_rate:.2f}")
         else:
             trace("No overspending detected.")
-
         # 3. Calculate base reimbursement from per diem and mileage
         per_diem_component = days * per_diem_rate
         mileage_component = miles * mileage_rate
@@ -89,8 +81,6 @@ class BaseModel:
         trace(f"  - Per Diem: {days} days * ${per_diem_rate:.2f}/day = ${per_diem_component:.2f}")
         trace(f"  - Mileage: {miles} miles * ${mileage_rate:.4f}/mile = ${mileage_component:.2f}")
         trace(f"  - Subtotal: ${reimbursement:.2f}")
-
-
         # 4. Handle receipts (only if not overspending and receipts are significant)
         if not is_overspending and receipts >= config['receipt_min_threshold']:
             receipt_component = receipts * receipt_pct
@@ -103,8 +93,6 @@ class BaseModel:
             trace("Skipping receipt reimbursement due to overspending.")
         else:
             trace(f"Skipping receipt reimbursement: receipts (${receipts:.2f}) < threshold (${config['receipt_min_threshold']:.2f}).")
-
-
         # 5. Apply bonuses based on efficiency and other sweet spots
         bonus_applied = False
         # Kevin's "Sweet Spot Combo"
@@ -118,7 +106,6 @@ class BaseModel:
             trace(f"  - Conditions met: days=={config['sweet_spot_combo_days']}, miles/day>{config['sweet_spot_combo_min_miles_per_day']}, spending/day<${config['sweet_spot_combo_max_spending_per_day']}")
             trace(f"  - Bonus amount: +${bonus_amount:.2f}")
             trace(f"  - Subtotal: ${reimbursement:.2f}")
-
         # Kevin's general efficiency bonus
         elif (config['efficiency_bonus_min_miles_per_day'] <= miles_per_day <= config['efficiency_bonus_max_miles_per_day']):
             bonus_amount = config['efficiency_bonus_amount']
@@ -131,6 +118,6 @@ class BaseModel:
         
         if not bonus_applied:
             trace("No bonuses applied.")
-
         trace(f"Final Reimbursement: ${reimbursement:.2f}")
         return reimbursement
+
