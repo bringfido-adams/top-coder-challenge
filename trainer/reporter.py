@@ -257,8 +257,91 @@ def generate_report(tuning_data, output_filepath):
         print(f"Successfully generated tuning report at: {output_filepath}", file=sys.stderr)
     except IOError as e:
         print(f"Error writing report to {output_filepath}: {e}", file=sys.stderr)
+
+def generate_high_error_cluster_report(high_error_cases):
+    """
+    Analyzes high-error cases using rule-based clustering and generates a summary report.
+    Groups cases by trip duration, mileage efficiency, and daily spending.
+    :param list high_error_cases: A list of high-error case tuples.
+                                  Format: (case_num, case_obj, actual_reimb, error_amount)
+    :return: A formatted markdown string with the cluster analysis.
+    :rtype: str
+    """
+    if not high_error_cases:
+        return "\n--- High-Error Case Cluster Analysis ---\nNo high-error cases to analyze.\n"
+
+    clusters = {}
+    total_high_error_cases = len(high_error_cases)
+
+    # Bucketing rules
+    # Each case can fall into multiple buckets (one for each dimension)
+    for _, case, _, error in high_error_cases:
+        days = case.days
+        if days == 0: continue
+
+        miles_per_day = case.miles / days
+        spending_per_day = case.receipts / days
+
+        # Dimension 1: Trip Duration
+        if days <= 3:
+            key = "Short Trips (<=3 days)"
+        elif 4 <= days <= 6:
+            key = "Medium Trips (4-6 days)"
+        else: # days >= 7
+            key = "Long Trips (>=7 days)"
+        
+        if key not in clusters: clusters[key] = []
+        clusters[key].append(error)
+
+        # Dimension 2: Mileage Efficiency
+        if miles_per_day < 100:
+            key = "Low Mileage/Day (<100)"
+        elif miles_per_day <= 250:
+            key = "Medium Mileage/Day (100-250)"
+        else: # > 250
+            key = "High Mileage/Day (>250)"
+
+        if key not in clusters: clusters[key] = []
+        clusters[key].append(error)
+        
+        # Dimension 3: Spending
+        if spending_per_day < 75:
+            key = "Low Spending/Day (<$75)"
+        elif spending_per_day <= 150:
+            key = "Medium Spending/Day ($75-$150)"
+        else: # > 150
+            key = "High Spending/Day (>$150)"
+
+        if key not in clusters: clusters[key] = []
+        clusters[key].append(error)
+
+    
+    # Filter out clusters that are too small to be significant
+    min_cluster_size = max(5, int(total_high_error_cases * 0.05))
+    meaningful_clusters = {
+        k: v for k, v in clusters.items() 
+        if len(v) >= min_cluster_size
+    }
+
+    if not meaningful_clusters:
+        return "\n--- High-Error Case Cluster Analysis ---\nNo significant patterns found in high-error cases.\n"
+
+    report_lines = ["\n\n--- High-Error Case Cluster Analysis ---", "Common characteristics of failing test cases:"]
+    
+    # Sort clusters by the number of cases they contain, descending
+    sorted_clusters = sorted(meaningful_clusters.items(), key=lambda item: len(item[1]), reverse=True)
+
+    for cluster_name, errors in sorted_clusters:
+        count = len(errors)
+        percentage = (count / total_high_error_cases) * 100
+        avg_cluster_error = sum(errors) / count
+        
+        report_lines.append(
+            f"- **{cluster_name}**: Accounts for **{count} cases ({percentage:.1f}%)** of high errors, with an average error of **${avg_cluster_error:.2f}**."
+        )
+
+    return "\n".join(report_lines) + "\n"
         
 if __name__ == '__main__':
     print("This script is intended to be used as a module from other scripts (e.g., tuner.py).", file=sys.stderr)
     print("To test, you would call generate_report() with sample data.", file=sys.stderr)
-
