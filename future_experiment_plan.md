@@ -32,3 +32,23 @@ To ensure future work remains productive and avoids repeating past mistakes, all
 3.  **Prioritize Simplicity and Interpretability:** The high-performing but volatile `v17` model demonstrated the dangers of complexity. A model that achieves a low average error by introducing new, severe failure modes is not a true improvement. Future models must be simple, logical, and produce predictable results. Success will be judged not just on average error, but also on the absence of catastrophic failures and the interpretability of the logic.
 
 4.  **Isolate Variables and Test Methodically:** Experiments must be designed to test one new hypothesis or feature at a time. Each new component will be tested against the stable `v12`-based logic to clearly measure its impact. This avoids the "kitchen sink" approach that obscured cause-and-effect in later models and ensures that any gains are attributable to a specific, understandable change.
+
+## Experiment Series A: Stabilizing the v12 Breakthrough
+The accidental discovery of the "overspending bonus" in model `v12_iter_5` represents the single greatest performance leap in this project. However, its accidental nature means it is fragile; a future tuning run could easily "un-discover" it, causing a major regression. The following experiments are designed to lock in this gain, establish a new stable baseline, and systematically build upon it.
+
+### Experiment A1: Create a Stable `v12`-based Baseline (`v23_v12_baseline`)
+*   **Purpose:** To create a new, non-configurable baseline model that hardcodes the successful "overspending bonus" logic from `v12`. This model will act as a safeguard against future performance regressions.
+*   **Method:**
+    1.  Create a new model file, `trainer/models/v23_v12_baseline.py`.
+    2.  This model will be a copy of `v12_iter_5`, but its `get_config()` will hardcode the exact parameter set from the breakthrough run (documented in `experiment-log.md`), particularly the `overspending_per_diem_multiplier` > 1.
+    3.  The model's core logic will be identical to `v12_iter_5`.
+*   **Goal:** To establish a reliable, high-performing baseline that is immune to the random tuner accidentally reverting this critical insight. This model will serve as the foundation against which all future feature experiments are measured, ensuring that progress is always built upon our most important discovery.
+
+### Experiment A2: Systematic Re-tuning of Core Rates
+*   **Purpose:** With the "overspending bonus" locked in place by the new `v23_v12_baseline` model, this experiment will perform a comprehensive re-tuning of the foundational rate parameters.
+*   **Hypothesis:** The previously "optimal" values for `per_diem` and `mileage_rate` tiers were found when the model was fundamentally flawed (i.e., when it was penalizing overspending). Re-tuning these core rates in the new, correct context of the overspending *bonus* is highly likely to yield a different, more effective set of parameters and further reduce the average error.
+*   **Method:**
+    1.  Use `v23_v12_baseline` as the starting point.
+    2.  Run a focused hyperparameter tuning experiment (`run_experiments.sh`) that *only* varies the six core rate parameters: `per_diem_short`, `per_diem_medium`, `per_diem_long`, `mileage_rate_short`, `mileage_rate_medium`, and `mileage_rate_long`.
+    3.  All other parameters, especially `overspending_per_diem_multiplier`, will remain fixed.
+*   **Goal:** To re-optimize the foundational reimbursement calculations on top of the stable `v12` logic, creating an even more accurate baseline before proceeding to test new features.
